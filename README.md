@@ -84,6 +84,11 @@ Funguje i JSON: `{"title": "...", "categories": [{"name": "...", "questions": [{
 - Na tah pak jde další skupina v pořadí, nebo ta, která odpověděla správně (volba v nastavení).
 - Převzetí jde v nastavení vypnout (*otázka končí*).
 
+## Barvy
+
+V nastavení (krok 3) jde vybrat barevné téma: **Moře** (výchozí), **Švestka**, **Křída** (světlé – lepší do světlé
+třídy, kde tmavé barvy na projektoru blednou) a **Klasická modrá**. Volba se pamatuje.
+
 ## Ovládání při hře
 
 | | |

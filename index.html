@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Riskuj! (Jeopardy)</title>
+<script>try{var t=JSON.parse(localStorage.getItem('kvizova-tabule-tema-v1'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* Písma jsou uložená v repozitáři (fonts/), takže hra funguje i bez internetu. */
 @font-face{font-family:Onest;font-weight:400;font-display:swap;src:url(fonts/onest-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -17,21 +18,41 @@
 @font-face{font-family:Unbounded;font-weight:800;font-display:swap;src:url(fonts/unbounded-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Unbounded;font-weight:800;font-display:swap;src:url(fonts/unbounded-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 
-:root{
-  --noc:#101735;      /* pozadí */
-  --sal:#19224d;      /* plochy */
-  --sal2:#232e66;     /* sekundární tlačítka */
-  --pole:#0d1330;     /* vstupní pole */
-  --cara:#2c3874;     /* jemné okraje */
-  --kobalt:#2d46d8;   /* políčka tabule */
-  --kobalt2:#3c57f0;
-  --maslo:#ffd85e;    /* zvýraznění */
-  --snih:#f4f6fc;     /* text */
-  --mlha:#909ac6;     /* tlumený text */
-  --ok:#34d399; --bad:#f87171;
+:root,[data-theme="more"]{
+  /* Moře – výchozí */
+  --noc:#072528; --sal:#0d3337; --sal2:#154348; --sal3:#1c5359; --pole:#051c1f; --cara:#225a61;
+  --kobalt:#0f8a7c; --kobalt2:#14a291; --pouzite:#16444a;
+  --maslo:#ffd166; --maslo2:#ffdc8a; --maslo-text:#ffd166; --na-maslu:#1d1a0e;
+  --snih:#effaf8; --mlha:#8fb9b4; --keys:#5c8984;
+  --ok:#34d399; --bad:#f87171; --ok-text:#9ef0cf; --err-text:#ffb0b0; --warn:#e0a83a; --warn-text:#ffd88a; --neg:#ff9b9b;
   --disp:Unbounded,"Arial Black",system-ui,sans-serif;
   --text:Onest,system-ui,"Segoe UI",Roboto,Arial,sans-serif;
 }
+[data-theme="svestka"]{
+  --noc:#1a1130; --sal:#261a44; --sal2:#34255b; --sal3:#42306f; --pole:#130c26; --cara:#46356f;
+  --kobalt:#6c3ce0; --kobalt2:#7f52ee; --pouzite:#35275a;
+  --maslo:#72f0c8; --maslo2:#97f5d8; --maslo-text:#72f0c8; --na-maslu:#0d2b22;
+  --snih:#f6f2ff; --mlha:#a397c6; --keys:#6d6293;
+}
+[data-theme="krida"]{
+  --noc:#edf1f6; --sal:#ffffff; --sal2:#e1e7f0; --sal3:#d2dae7; --pole:#f8fafc; --cara:#c7d0df;
+  --kobalt:#1d2b5e; --kobalt2:#2a3c7c; --pouzite:#d2d9e6;
+  --maslo:#ffb703; --maslo2:#ffc53d; --maslo-text:#a14a00; --na-maslu:#241800;
+  --snih:#18203d; --mlha:#5a6685; --keys:#8a94ad;
+  --ok:#16a34a; --bad:#dc2626; --ok-text:#15803d; --err-text:#b91c1c; --warn:#d97706; --warn-text:#a16207; --neg:#c62828;
+}
+[data-theme="modra"]{
+  --noc:#101735; --sal:#19224d; --sal2:#232e66; --sal3:#2d3a7c; --pole:#0d1330; --cara:#2c3874;
+  --kobalt:#2d46d8; --kobalt2:#3c57f0; --pouzite:#222c5c;
+  --maslo:#ffd85e; --maslo2:#ffe17f; --maslo-text:#ffd85e; --na-maslu:#141a33;
+  --snih:#f4f6fc; --mlha:#909ac6; --keys:#5f6a9c;
+}
+/* světlé téma: bílé karty potřebují jemný obrys */
+[data-theme="krida"] .panel,[data-theme="krida"] .team,[data-theme="krida"] .ecell,[data-theme="krida"] .rank,[data-theme="krida"] .mark{box-shadow:0 0 0 1px var(--cara)}
+[data-theme="krida"] .mark.current{box-shadow:none}
+[data-theme="krida"] .team.current,[data-theme="krida"] .rank.first{box-shadow:none}
+[data-theme="krida"] .mark button.ok.on,[data-theme="krida"] .mark button.bad.on{color:#fff}
+[data-theme="krida"] .tile{color:var(--maslo)}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--noc);color:var(--snih);font-family:var(--text);-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -41,9 +62,9 @@ button{cursor:pointer}
 
 /* ---------- tlačítka a pole ---------- */
 .btn{background:var(--sal2);color:var(--snih);border:none;border-radius:12px;padding:11px 18px;font-weight:600;transition:background .15s}
-.btn:hover:not(:disabled){background:#2d3a7c}
-.btn.primary{background:var(--maslo);color:#141a33;font-weight:800}
-.btn.primary:hover:not(:disabled){background:#ffe17f}
+.btn:hover:not(:disabled){background:var(--sal3)}
+.btn.primary{background:var(--maslo);color:var(--na-maslu);font-weight:800}
+.btn.primary:hover:not(:disabled){background:var(--maslo2)}
 .btn.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px var(--cara);color:var(--mlha)}
 .btn.ghost:hover:not(:disabled){color:var(--snih);background:transparent;box-shadow:inset 0 0 0 1.5px var(--mlha)}
 .btn.big{font-size:1.25rem;padding:16px 36px;border-radius:14px}
@@ -64,13 +85,13 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--maslo);b
 .sub{color:var(--mlha);margin:14px 0 36px;font-size:1.05rem}
 .panel{background:var(--sal);border-radius:20px;padding:24px 26px;margin:14px 0}
 .panel h3{display:flex;align-items:center;gap:12px;margin:0 0 18px;font-size:1.2rem;font-weight:800}
-.step{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--maslo);color:#141a33;font-family:var(--disp);font-size:.85rem;font-weight:800}
+.step{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--maslo);color:var(--na-maslu);font-family:var(--disp);font-size:.85rem;font-weight:800}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 #source{flex:1;min-width:240px;font-weight:600}
 #loadInfo{margin-top:14px;font-size:.98rem;line-height:1.5}
-#loadInfo.ok{color:#9be8c4}
-#loadInfo.err{color:#ffb0b0}
-#loadInfo .warn{color:#ffd88a;display:block}
+#loadInfo.ok{color:var(--ok-text)}
+#loadInfo.err{color:var(--err-text)}
+#loadInfo .warn{color:var(--warn-text);display:block}
 .backup{margin-top:18px;padding-top:16px;border-top:1px solid var(--cara);font-size:.9rem;color:var(--mlha)}
 details summary{cursor:pointer;color:var(--mlha);margin-top:16px;font-weight:600}
 details summary:hover{color:var(--snih)}
@@ -79,7 +100,7 @@ details summary:hover{color:var(--snih)}
 .help code{background:var(--pole);padding:1px 6px;border-radius:5px;color:var(--snih)}
 .stepper{display:flex;align-items:center;gap:12px}
 .stepper button{width:44px;height:44px;border-radius:12px;border:none;background:var(--sal2);font-size:1.4rem;font-weight:700}
-.stepper button:hover{background:#2d3a7c}
+.stepper button:hover{background:var(--sal3)}
 .stepper b{font-family:var(--disp);font-size:1.6rem;min-width:34px;text-align:center}
 #teamNames{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:16px}
 #teamNames input{width:100%}
@@ -95,7 +116,7 @@ details summary:hover{color:var(--snih)}
 .etop{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #edTitle{flex:1;min-width:220px;font-size:1.35rem;font-weight:800}
 #edMsg{min-height:1.3em;font-size:.95rem;color:var(--mlha)}
-#edMsg.err{color:#ffb0b0}
+#edMsg.err{color:var(--err-text)}
 .ewrap{flex:1;overflow:auto;min-height:0}
 #edGrid{display:grid;gap:8px;padding:0 4px 12px 0}
 .corner{position:sticky;top:0;left:0;z-index:3;background:var(--noc);display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;color:var(--mlha);font-size:.85rem}
@@ -103,12 +124,12 @@ details summary:hover{color:var(--snih)}
 .ehead input{font-weight:800;width:100%}
 .ehead .tools{display:flex;gap:4px;justify-content:flex-end}
 .evalue{position:sticky;left:0;z-index:1;background:var(--noc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
-.evalue input{width:84px;text-align:center;color:var(--maslo);font-family:var(--disp);font-weight:700;font-size:1rem;padding:8px 4px}
+.evalue input{width:84px;text-align:center;color:var(--maslo-text);font-family:var(--disp);font-weight:700;font-size:1rem;padding:8px 4px}
 .ecell{background:var(--sal);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;border:2px solid transparent}
-.ecell.warn{border-color:#d69e2e}
+.ecell.warn{border-color:var(--warn)}
 .ecell textarea{min-height:86px;resize:vertical;width:100%;margin:0;font-size:.95rem;line-height:1.35}
 .ecell input{width:100%;font-size:.95rem;padding:8px 10px}
-.ecell input[data-f=a]{color:var(--maslo)}
+.ecell input[data-f=a]{color:var(--maslo-text)}
 .ecell .small{align-self:flex-start}
 .addcol{white-space:nowrap}
 
@@ -126,16 +147,16 @@ details summary:hover{color:var(--snih)}
   font-family:var(--disp);font-weight:800;font-size:clamp(1.2rem,3.6vw,3.9rem);letter-spacing:-.02em;
   font-variant-numeric:tabular-nums;transition:background .15s,transform .15s;min-height:0}
 .tile:hover{background:var(--kobalt2);transform:translateY(-2px)}
-.tile.used{background:transparent;box-shadow:inset 0 0 0 1.5px #222c5c;color:transparent;cursor:default;transform:none}
+.tile.used{background:transparent;box-shadow:inset 0 0 0 1.5px var(--pouzite);color:transparent;cursor:default;transform:none}
 .tile.empty{visibility:hidden}
 #teams{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .team{flex:1 1 0;min-width:140px;max-width:300px;background:var(--sal);border-radius:16px;
   padding:10px 16px 12px;text-align:center;position:relative;cursor:pointer;user-select:none;transition:background .2s,color .2s}
 .team .name{font-size:clamp(.9rem,1.35vw,1.35rem);color:var(--mlha);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .team .score{font-family:var(--disp);font-size:clamp(1.5rem,2.9vw,3rem);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
-.team .score.neg{color:#ff9b9b}
-.team.current{background:var(--maslo);color:#141a33}
-.team.current .name{color:#141a33}
+.team .score.neg{color:var(--neg)}
+.team.current{background:var(--maslo);color:var(--na-maslu)}
+.team.current .name{color:var(--na-maslu)}
 .team.current .score.neg{color:#b42318}
 .turn{display:block;font-size:.72em;font-weight:800;opacity:.8}
 .team:not(.current) .turn{visibility:hidden}
@@ -147,8 +168,8 @@ details summary:hover{color:var(--snih)}
 #q{position:fixed;inset:0;background:var(--noc);display:flex;flex-direction:column;padding:24px 4vw 22px;z-index:10;gap:14px}
 .qhead{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
 #qcat{font-weight:800;color:var(--mlha);font-size:clamp(1rem,2vw,2rem)}
-#qval{font-family:var(--disp);font-weight:800;color:var(--maslo);font-size:clamp(1.2rem,2.6vw,2.6rem)}
-.qwho{align-self:center;background:var(--sal);color:var(--maslo);font-weight:800;font-size:clamp(.9rem,1.5vw,1.5rem);padding:8px 20px;border-radius:999px}
+#qval{font-family:var(--disp);font-weight:800;color:var(--maslo-text);font-size:clamp(1.2rem,2.6vw,2.6rem)}
+.qwho{align-self:center;background:var(--sal);color:var(--maslo-text);font-weight:800;font-size:clamp(.9rem,1.5vw,1.5rem);padding:8px 20px;border-radius:999px}
 .timer{height:6px;background:var(--sal);border-radius:3px;overflow:hidden;cursor:pointer}
 .timer i{display:block;height:100%;width:100%;background:var(--maslo);transform-origin:left}
 .timer.over i{background:var(--bad);animation:blink .5s 4}
@@ -156,7 +177,7 @@ details summary:hover{color:var(--snih)}
 .qbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4vh;min-height:0;overflow:auto}
 #qtext{font-size:var(--qsize,4.5vw);font-weight:800;line-height:1.18;max-width:1400px;letter-spacing:-.01em;text-wrap:balance}
 #qimg{max-height:42vh;max-width:80vw;border-radius:14px;object-fit:contain}
-#qanswer{font-size:calc(var(--qsize,4.5vw) * .82);color:var(--maslo);font-weight:800;line-height:1.2;text-wrap:balance;transition:opacity .3s,transform .3s}
+#qanswer{font-size:calc(var(--qsize,4.5vw) * .82);color:var(--maslo-text);font-weight:800;line-height:1.2;text-wrap:balance;transition:opacity .3s,transform .3s}
 #qanswer.hidden-ans{opacity:0;transform:translateY(12px);visibility:hidden}
 .qfoot{display:flex;flex-direction:column;gap:14px;align-items:center}
 #marks{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
@@ -164,17 +185,17 @@ details summary:hover{color:var(--snih)}
 .mark.current{border-color:var(--maslo)}
 .mark.tried{opacity:.5}
 .mark .nm{font-weight:700;font-size:1.02rem;line-height:1.15}
-.mark .tag{display:block;font-size:.75rem;color:var(--maslo);font-weight:800}
+.mark .tag{display:block;font-size:.75rem;color:var(--maslo-text);font-weight:800}
 .mark button{border:none;border-radius:10px;width:46px;height:42px;font-size:1.3rem;font-weight:900;background:var(--sal2)}
-.mark button:hover{background:#2d3a7c}
+.mark button:hover{background:var(--sal3)}
 .mark button.ok.on{background:var(--ok);color:#0b2b1f}
 .mark button.bad.on{background:var(--bad);color:#3a0d0d}
 .mark .delta{min-width:56px;font-family:var(--disp);font-weight:700;font-size:.95rem;text-align:right}
 .mark .delta.ok{color:var(--ok)}
-.mark .delta.bad{color:#ff9b9b}
+.mark .delta.bad{color:var(--neg)}
 .mark .delta.pass{color:var(--mlha);font-family:var(--text);font-weight:600}
 .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.keys{color:#5f6a9c;font-size:.8rem;text-align:center}
+.keys{color:var(--keys);font-size:.8rem;text-align:center}
 
 /* ---------- VÝSLEDKY ---------- */
 #end{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;gap:28px}
@@ -184,7 +205,7 @@ details summary:hover{color:var(--snih)}
 .rank .pos{width:2.2em;text-align:center}
 .rank .nm{flex:1}
 .rank > span:last-child{font-family:var(--disp);font-variant-numeric:tabular-nums}
-.rank.first{background:var(--maslo);color:#141a33}
+.rank.first{background:var(--maslo);color:var(--na-maslu)}
 
 @media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
 @media (max-width:640px){ #setup{padding-top:32px} .panel{padding:20px} }
@@ -266,6 +287,14 @@ details summary:hover{color:var(--snih)}
         <select id="optNext">
           <option value="rotate">skupina v pořadí (střídání po řadě)</option>
           <option value="winner">skupina, která odpověděla správně</option>
+        </select>
+      </label>
+      <label>Barvy:
+        <select id="optTheme">
+          <option value="more">Moře – tyrkysová a slunečnicová</option>
+          <option value="svestka">Švestka – fialová a mátová</option>
+          <option value="krida">Křída – světlé (do světlé třídy)</option>
+          <option value="modra">Klasická modrá</option>
         </select>
       </label>
       <label>Časomíra na otázku:
@@ -417,6 +446,7 @@ const LS_TEAMS = 'kvizova-tabule-tymy-v1';
 const LS_SETTINGS = 'kvizova-tabule-nastaveni-v1';
 const LS_MY = 'kvizova-tabule-moje-hry-v1';
 const LS_LAST = 'kvizova-tabule-posledni-v1';
+const LS_THEME = 'kvizova-tabule-tema-v1';
 
 /* ---------- pomocné ---------- */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -682,6 +712,13 @@ function syncStealRow(){
   $('#stealValueRow').classList.toggle('hidden', $('#optSteal').value !== 'next');
 }
 $('#optSteal').addEventListener('change', syncStealRow);
+function applyTheme(t){
+  if (!['more', 'svestka', 'krida', 'modra'].includes(t)) t = 'more';
+  document.documentElement.dataset.theme = t;
+  $('#optTheme').value = t;
+}
+applyTheme(store.get(LS_THEME));
+$('#optTheme').addEventListener('change', e => { applyTheme(e.target.value); store.set(LS_THEME, e.target.value); });
 
 function showResume(){
   const saved = store.get(LS_GAME);
