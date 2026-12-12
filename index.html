@@ -128,6 +128,33 @@ details summary{cursor:pointer;color:var(--muted);margin-top:14px}
 .rank .pos{width:2.2em;text-align:center}
 .rank .nm{flex:1}
 .rank.first{border:3px solid var(--gold);box-shadow:0 0 40px rgba(255,204,51,.3)}
+
+/* ---------- EDITOR ---------- */
+.small{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:4px 10px;font-size:.88rem}
+.small:hover:not(:disabled){color:#fff;border-color:var(--muted)}
+.small:disabled{opacity:.35;cursor:default}
+.small.armed,.btn.armed{background:var(--bad)!important;border-color:var(--bad)!important;color:#fff!important}
+.backup{margin-top:14px;font-size:.9rem;color:var(--muted)}
+#edit{display:flex;flex-direction:column;height:100vh;padding:14px 16px;gap:8px}
+.etop{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#edTitle{flex:1;min-width:220px;font-size:1.35rem;font-weight:800}
+#edMsg{min-height:1.3em;font-size:.95rem;color:var(--muted)}
+#edMsg.err{color:#ff9a9a}
+.ewrap{flex:1;overflow:auto;min-height:0}
+#edGrid{display:grid;gap:8px;padding:0 4px 12px 0}
+.corner{position:sticky;top:0;left:0;z-index:3;background:var(--bg);display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;color:var(--muted);font-size:.85rem;text-transform:uppercase}
+.ehead{position:sticky;top:0;z-index:2;background:var(--card);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 10px -6px var(--bg)}
+.ehead input{font-weight:800;text-transform:uppercase;width:100%}
+.ehead .tools{display:flex;gap:4px;justify-content:flex-end}
+.evalue{position:sticky;left:0;z-index:1;background:var(--card);border-radius:10px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.evalue input{width:80px;text-align:center;color:var(--gold);font-weight:900;font-size:1.1rem;padding:6px}
+.ecell{background:var(--bg2);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;border:2px solid transparent}
+.ecell.warn{border-color:#b7791f}
+.ecell textarea{min-height:64px;margin:0;resize:vertical;font-family:inherit;font-size:.95rem;line-height:1.35}
+.ecell input{width:100%;font-size:.95rem;padding:8px 10px}
+.ecell input[data-f=a]{color:var(--gold)}
+.ecell .small{align-self:flex-start}
+.addcol{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -146,21 +173,31 @@ details summary{cursor:pointer;color:var(--muted);margin-top:14px}
   <div class="panel">
     <h3>1 · Obsah hry</h3>
     <div class="row">
-      <select id="source"></select>
-      <label class="btn filebtn">Nahrát soubor…<input type="file" id="file" accept=".txt,.json,text/plain,application/json"></label>
+      <select id="source" aria-label="Vybraná hra"></select>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="newGameBtn">+ Nová hra</button>
+      <button class="btn" id="editGameBtn">✎ Upravit</button>
+      <button class="btn ghost" id="deleteGameBtn">Smazat</button>
     </div>
     <div id="loadInfo"></div>
-    <details id="editor">
-      <summary>Vložit nebo upravit obsah jako text</summary>
+    <div class="row backup">
+      <span>Záloha a přenos:</span>
+      <button class="small" id="exportBtn">Exportovat tuto hru (.txt)</button>
+      <button class="small" id="exportAllBtn">Exportovat všechny moje hry (.json)</button>
+      <label class="small filebtn">Importovat…<input type="file" id="importFile" multiple accept=".txt,.json,text/plain,application/json"></label>
+    </div>
+    <details id="textBox">
+      <summary>Vložit hru jako text</summary>
       <textarea id="srcText" spellcheck="false" placeholder="# Název hry&#10;&#10;## Kategorie&#10;Otázka?&#10;> Odpověď"></textarea>
       <div class="row" style="margin-top:10px">
-        <button class="btn" id="applyText">Načíst z textu</button>
-        <button class="btn ghost" id="downloadText">Stáhnout jako .txt</button>
+        <button class="btn" id="saveTextBtn">Uložit do Mých her</button>
+        <button class="btn ghost" id="applyText">Jen spustit (neukládat)</button>
       </div>
       <p class="help">
         <code># Název hry</code> · <code>## Kategorie</code> · každý další řádek je otázka ·
         řádek začínající <code>&gt;</code> je odpověď · <code>!https://…</code> přidá obrázek ·
-        volitelně <code>hodnoty: 100, 200, 300, 400, 500</code>
+        <code>-</code> = prázdné políčko · volitelně <code>hodnoty: 100, 200, 300, 400, 500</code>
       </p>
     </details>
   </div>
@@ -214,6 +251,17 @@ details summary{cursor:pointer;color:var(--muted);margin-top:14px}
   <div class="start">
     <button class="btn primary big" id="startBtn" disabled>Spustit hru ▶</button>
   </div>
+</section>
+
+<!-- =============== EDITOR =============== -->
+<section id="edit" class="hidden">
+  <div class="etop">
+    <input type="text" id="edTitle" placeholder="Název hry" aria-label="Název hry">
+    <button class="btn primary" id="edSave" title="Uložit (Ctrl+S)">Uložit</button>
+    <button class="btn ghost" id="edCancel">Zrušit</button>
+  </div>
+  <div id="edMsg"></div>
+  <div class="ewrap" id="edWrap"><div id="edGrid"></div></div>
 </section>
 
 <!-- =============== TABULE =============== -->
@@ -334,17 +382,23 @@ const $ = s => document.querySelector(s);
 const LS_GAME = 'kvizova-tabule-hra-v1';
 const LS_TEAMS = 'kvizova-tabule-tymy-v1';
 const LS_SETTINGS = 'kvizova-tabule-nastaveni-v1';
+const LS_MY = 'kvizova-tabule-moje-hry-v1';
+const LS_LAST = 'kvizova-tabule-posledni-v1';
 
 /* ---------- pomocné ---------- */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = s => esc(s).replace(/\n/g, '<br>');
 const store = {
   get(k){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } },
-  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } },
   del(k){ try { localStorage.removeItem(k); } catch(e){} }
 };
 
 /* ---------- načítání obsahu ---------- */
+const clone = o => JSON.parse(JSON.stringify(o));
+const countQ = g => g.categories.reduce((s, c) => s + c.questions.filter(Boolean).length, 0);
+const slug = t => String(t || 'kviz').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'kviz';
+
 function parseGame(text, hint){
   const t = String(text).replace(/^﻿/, '').trim();
   if (!t) throw new Error('Obsah je prázdný.');
@@ -358,10 +412,10 @@ function fromJSON(o){
     values: o.values ?? o.hodnoty,
     categories: (o.categories ?? o.kategorie ?? []).map(c => ({
       name: c.name ?? c.nazev ?? '',
-      questions: (c.questions ?? c.otazky ?? []).map(q => ({
+      questions: (c.questions ?? c.otazky ?? []).map(q => q ? ({
         q: q.q ?? q.otazka ?? '', a: q.a ?? q.odpoved ?? '',
         img: q.img ?? q.obrazek ?? '', value: q.value ?? q.hodnota
-      }))
+      }) : null)
     }))
   };
 }
@@ -377,6 +431,7 @@ function fromText(t){
     const hv = line.match(/^hodnoty\s*:\s*(.+)$/i);
     if (hv) { g.values = hv[1].split(/[,;\s]+/).map(Number).filter(n => !isNaN(n) && n !== 0); continue; }
     if (!cat) continue;
+    if (line === '-' || line === '—') { cat.questions.push(null); q = null; continue; }
     if (line.startsWith('>')) { if (q) q.a = (q.a ? q.a + '\n' : '') + line.slice(1).trim(); continue; }
     if (line.startsWith('!')) { if (q) q.img = line.slice(1).trim(); continue; }
     q = { q: line, a: '', img: '' };
@@ -385,17 +440,21 @@ function fromText(t){
   return g;
 }
 
+/* Sjednotí hru: prázdné otázky = null (prázdné políčko), dopočítá částky. */
 function normalize(g, hint){
-  const cats = (g.categories || []).filter(c => c.questions && c.questions.length);
-  if (!cats.length) throw new Error('Nebyla nalezena žádná kategorie s otázkami. Kategorie začíná řádkem „## Název“.');
+  const cats = (g.categories || []).map(c => ({
+    name: String(c.name ?? '').trim(),
+    questions: (c.questions || []).map(q => (q && String(q.q ?? '').trim())
+      ? { q: String(q.q).trim(), a: String(q.a ?? '').trim(), img: String(q.img || '').trim(), value: q.value }
+      : null)
+  })).filter(c => c.questions.some(Boolean));
+  if (!cats.length) throw new Error('Hra zatím neobsahuje žádnou otázku.');
+  cats.forEach(c => { while (!c.questions[c.questions.length - 1]) c.questions.pop(); });
   const rows = Math.max(...cats.map(c => c.questions.length));
   const vals = [];
   for (let i = 0; i < rows; i++) vals.push(Number(Array.isArray(g.values) ? g.values[i] : 0) || (i + 1) * 100);
-  cats.forEach(c => c.questions.forEach((q, i) => {
-    q.q = String(q.q ?? ''); q.a = String(q.a ?? ''); q.img = q.img || '';
-    q.value = Number(q.value) || vals[i];
-  }));
-  return { title: g.title || hint || 'Kvíz', values: vals, categories: cats };
+  cats.forEach(c => c.questions.forEach((q, i) => { if (q) q.value = Number(q.value) || vals[i]; }));
+  return { title: String(g.title || '').trim() || hint || 'Kvíz', values: vals, categories: cats };
 }
 
 function toText(g){
@@ -403,6 +462,7 @@ function toText(g){
   g.categories.forEach(c => {
     s += `\n## ${c.name}\n`;
     c.questions.forEach(q => {
+      if (!q) { s += '-\n'; return; }
       s += q.q.replace(/\n/g, ' ') + '\n';
       if (q.img) s += '!' + q.img + '\n';
       s += '> ' + (q.a || '').replace(/\n/g, '\n> ') + '\n';
@@ -411,33 +471,63 @@ function toText(g){
   return s;
 }
 
+/* Tvar pro ukládání (bez dopočítaných částek u otázek). */
+const toStored = g => ({
+  title: g.title, values: [...g.values],
+  categories: g.categories.map(c => ({ name: c.name, questions: c.questions.map(q => q ? { q: q.q, a: q.a, img: q.img || '' } : null) }))
+});
+
+function download(name, text, type){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: (type || 'text/plain') + ';charset=utf-8' }));
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* Dvojklik pro nevratné akce: první klik „Opravdu?“, druhý provede. */
+function confirmClick(btn, fn){
+  if (btn.dataset.armed) { fn(); return; }
+  btn.dataset.armed = '1';
+  const old = btn.textContent;
+  btn.textContent = 'Opravdu?';
+  btn.classList.add('armed');
+  setTimeout(() => { if (btn.isConnected) { btn.textContent = old; delete btn.dataset.armed; btn.classList.remove('armed'); } }, 3000);
+}
+
+/* ---------- MOJE HRY (localStorage) ---------- */
+let myGames = store.get(LS_MY) || [];
+const saveMy = () => { if (!store.set(LS_MY, myGames)) alertInfo('Hru se nepodařilo uložit – úložiště prohlížeče je plné nebo zakázané.'); };
+const sortedMy = () => [...myGames].sort((a, b) => b.updated - a.updated);
+function addMyGame(stored){
+  const id = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  myGames.push({ id, title: stored.title, updated: Date.now(), game: stored });
+  return id;
+}
+
 /* ---------- NASTAVENÍ ---------- */
-const sources = [{ label: 'Ukázková hra (vestavěná)', text: $('#ukazka').textContent }];
+const web = [{ label: 'Ukázková hra (vestavěná)', text: $('#ukazka').textContent }];
+let sel = null;          // 'my:<id>' | 'web:<i>' | 'text'
 let pending = null;      // načtená hra připravená ke spuštění
 let teamNames = store.get(LS_TEAMS) || [];
 let teamCount = Math.min(8, Math.max(1, teamNames.length || 3));
 
+function alertInfo(msg){ const info = $('#loadInfo'); info.className = 'err'; info.textContent = '✗ ' + msg; }
+
 function setLoaded(game, label){
   pending = game;
-  const n = game.categories.length;
-  const total = game.categories.reduce((s, c) => s + c.questions.length, 0);
-  const noAns = game.categories.reduce((s, c) => s + c.questions.filter(q => !q.a.trim()).length, 0);
+  const n = game.categories.length, total = countQ(game);
+  const noAns = game.categories.reduce((s, c) => s + c.questions.filter(q => q && !q.a.trim()).length, 0);
   const info = $('#loadInfo');
   info.className = 'ok';
-  info.innerHTML = `✓ <b>${esc(game.title)}</b> — ${n} ${n === 1 ? 'kategorie' : n < 5 ? 'kategorie' : 'kategorií'}, celkem ${total} otázek` +
+  info.innerHTML = `✓ <b>${esc(game.title)}</b> — ${n} ${n < 5 ? 'kategorie' : 'kategorií'}, celkem ${total} ${total === 1 ? 'otázka' : total >= 2 && total <= 4 ? 'otázky' : 'otázek'}` +
     (label ? ` <span style="color:var(--muted)">(${esc(label)})</span>` : '') +
-    (noAns ? `<span class="warn">Pozor: ${noAns} ${noAns === 1 ? 'otázka nemá' : 'otázky nemají'} odpověď (řádek začínající „&gt;“).</span>` : '');
+    (noAns ? `<span class="warn">Pozor: ${noAns} ${noAns === 1 ? 'otázka nemá' : 'otázky nemají'} odpověď.</span>` : '');
   $('#srcText').value = toText(game);
-  $('#startBtn').disabled = false;
+  updateSetupButtons();
 }
 
-function setError(msg){
-  pending = null;
-  const info = $('#loadInfo');
-  info.className = 'err';
-  info.textContent = '✗ ' + msg;
-  $('#startBtn').disabled = true;
-}
+function setError(msg){ pending = null; alertInfo(msg); updateSetupButtons(); }
 
 function tryLoad(text, hint, label){
   try { setLoaded(parseGame(text, hint), label); }
@@ -449,22 +539,56 @@ async function loadUrl(url, label){
     const r = await fetch(url, { cache: 'no-store' });
     if (!r.ok) throw new Error();
     const name = decodeURIComponent(url.split('/').pop().replace(/\.(txt|json)$/i, ''));
-    tryLoad(await r.text(), name, label);
-  } catch (e) {
-    setError(`Soubor „${url}“ se nepodařilo načíst.`);
+    tryLoad(await r.text(), name, label || url);
+  } catch (e) { setError(`Soubor „${url}“ se nepodařilo načíst.`); }
+}
+
+function validSel(v){
+  if (!v) return false;
+  if (v.startsWith('my:')) return myGames.some(m => m.id === v.slice(3));
+  if (v.startsWith('web:')) return +v.slice(4) < web.length;
+  return false;
+}
+function defaultSel(){
+  const mine = sortedMy();
+  if (mine.length) return 'my:' + mine[0].id;
+  return web.length > 1 ? 'web:1' : 'web:0';
+}
+
+function renderSources(){
+  const mine = sortedMy();
+  let h = '';
+  if (mine.length) h += '<optgroup label="Moje hry (uložené v tomto prohlížeči)">' +
+    mine.map(m => `<option value="my:${m.id}">${esc(m.title)}</option>`).join('') + '</optgroup>';
+  h += '<optgroup label="Ukázky a hry z webu">' + web.map((w, i) => `<option value="web:${i}">${esc(w.label)}</option>`).join('') + '</optgroup>';
+  if (sel === 'text') h += '<option value="text">(vložený text – neuloženo)</option>';
+  $('#source').innerHTML = h;
+  if (sel) $('#source').value = sel;
+  updateSetupButtons();
+}
+
+function loadSelection(v){
+  sel = v;
+  if (v !== 'text') store.set(LS_LAST, v);
+  if (v.startsWith('my:')) {
+    const m = myGames.find(x => x.id === v.slice(3));
+    if (!m) return setError('Hra nebyla nalezena.');
+    try { setLoaded(normalize(clone(m.game)), 'moje hra'); } catch (e) { setError(e.message); }
+  } else if (v.startsWith('web:')) {
+    const w = web[+v.slice(4)];
+    if (w.text != null) tryLoad(w.text, w.label); else loadUrl(w.url);
   }
+  updateSetupButtons();
 }
 
-function renderSources(selected){
-  $('#source').innerHTML = sources.map((s, i) => `<option value="${i}">${esc(s.label)}</option>`).join('');
-  $('#source').value = String(selected ?? 0);
-}
-
-function selectSource(i){
-  const s = sources[i];
-  if (!s) return;
-  if (s.text != null) tryLoad(s.text, s.label);
-  else loadUrl(s.url, s.url);
+function updateSetupButtons(){
+  const mine = !!sel && sel.startsWith('my:');
+  $('#deleteGameBtn').disabled = !mine;
+  $('#editGameBtn').disabled = !pending;
+  $('#editGameBtn').title = mine ? '' : 'Uloží se jako vlastní kopie do Mých her';
+  $('#exportBtn').disabled = !pending;
+  $('#exportAllBtn').disabled = !myGames.length;
+  $('#startBtn').disabled = !pending;
 }
 
 function renderTeamInputs(){
@@ -489,21 +613,24 @@ async function initSetup(){
       const list = await r.json();
       list.forEach(it => {
         const f = it.soubor ?? it.file;
-        if (f) sources.push({ label: it.nazev ?? it.title ?? f, url: 'hry/' + f });
+        if (f) web.push({ label: it.nazev ?? it.title ?? f, url: 'hry/' + f });
       });
     }
   } catch (e) { /* bez seznamu (např. otevřeno z disku) jede jen vestavěná ukázka */ }
 
   const param = new URLSearchParams(location.search).get('hra');
+  let v;
   if (param) {
-    let idx = sources.findIndex(s => s.url === param || s.url === 'hry/' + param);
-    if (idx < 0) { sources.push({ label: param, url: param.includes('/') ? param : 'hry/' + param }); idx = sources.length - 1; }
-    renderSources(idx);
-    selectSource(idx);
+    let idx = web.findIndex(s => s.url === param || s.url === 'hry/' + param);
+    if (idx < 0) { web.push({ label: param, url: param.includes('/') ? param : 'hry/' + param }); idx = web.length - 1; }
+    v = 'web:' + idx;
   } else {
-    renderSources(sources.length > 1 ? 1 : 0);
-    selectSource(sources.length > 1 ? 1 : 0);
+    const last = store.get(LS_LAST);
+    v = validSel(last) ? last : defaultSel();
   }
+  sel = v;
+  renderSources();
+  loadSelection(v);
   renderTeamInputs();
 
   const st = store.get(LS_SETTINGS);
@@ -527,30 +654,74 @@ function showResume(){
   const box = $('#resume');
   if (saved && saved.game && saved.teams) {
     const done = Object.keys(saved.used || {}).length;
-    const total = saved.game.categories.reduce((s, c) => s + c.questions.length, 0);
-    $('#resumeText').innerHTML = `Rozehraná hra <b>${esc(saved.game.title)}</b> (odehráno ${done}/${total} otázek, počet skupin: ${saved.teams.length}).`;
+    $('#resumeText').innerHTML = `Rozehraná hra <b>${esc(saved.game.title)}</b> (odehráno ${done}/${countQ(saved.game)} otázek, počet skupin: ${saved.teams.length}).`;
     box.classList.remove('hidden');
   } else box.classList.add('hidden');
 }
 
-$('#source').addEventListener('change', e => selectSource(+e.target.value));
-$('#file').addEventListener('change', e => {
-  const f = e.target.files[0];
-  if (!f) return;
-  const rd = new FileReader();
-  rd.onload = () => tryLoad(rd.result, f.name.replace(/\.(txt|json)$/i, ''), f.name);
-  rd.readAsText(f, 'utf-8');
-  e.target.value = '';
+$('#source').addEventListener('change', e => loadSelection(e.target.value));
+$('#newGameBtn').addEventListener('click', () => openEditor(null, null));
+$('#editGameBtn').addEventListener('click', () => {
+  if (sel && sel.startsWith('my:')) {
+    const m = myGames.find(x => x.id === sel.slice(3));
+    if (m) openEditor(m.game, m.id);
+  } else if (pending) openEditor(toStored(pending), null);
 });
-$('#applyText').addEventListener('click', () => tryLoad($('#srcText').value, '', 'vlastní text'));
-$('#downloadText').addEventListener('click', () => {
-  const txt = $('#srcText').value;
-  const title = (txt.match(/^#\s*(.+)$/m) || [, 'kviz'])[1];
-  const name = title.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'kviz';
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' }));
-  a.download = name + '.txt';
-  document.body.appendChild(a); a.click(); a.remove();
+$('#deleteGameBtn').addEventListener('click', e => {
+  if (!sel || !sel.startsWith('my:')) return;
+  confirmClick(e.currentTarget, () => {
+    myGames = myGames.filter(m => m.id !== sel.slice(3));
+    saveMy();
+    sel = defaultSel();
+    renderSources();
+    loadSelection(sel);
+  });
+});
+$('#exportBtn').addEventListener('click', () => { if (pending) download(slug(pending.title) + '.txt', toText(pending)); });
+$('#exportAllBtn').addEventListener('click', () => {
+  const data = { kvizovaTabule: 1, exportovano: new Date().toISOString(), hry: sortedMy().map(m => ({ title: m.title, game: m.game })) };
+  download('moje-hry-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(data, null, 2), 'application/json');
+});
+$('#importFile').addEventListener('change', async e => {
+  const files = [...e.target.files];
+  e.target.value = '';
+  let lastId = null, added = 0;
+  const errors = [];
+  for (const f of files) {
+    try {
+      const text = (await f.text()).replace(/^﻿/, '').trim();
+      const name = f.name.replace(/\.(txt|json)$/i, '');
+      if (text.startsWith('{')) {
+        const o = JSON.parse(text);
+        if (Array.isArray(o.hry)) {                       // záloha všech her
+          for (const h of o.hry) {
+            const g = h.game || h;
+            normalize(clone(g), name);                   // kontrola, že jde hrát
+            lastId = addMyGame({ ...g, title: g.title || h.title || name }); added++;
+          }
+          continue;
+        }
+      }
+      lastId = addMyGame(toStored(parseGame(text, name))); added++;
+    } catch (err) {
+      errors.push(`${f.name}: ${err instanceof SyntaxError ? 'chybný JSON' : err.message}`);
+    }
+  }
+  if (added) { saveMy(); sel = 'my:' + lastId; renderSources(); loadSelection(sel); }
+  const info = $('#loadInfo');
+  if (added) info.innerHTML += `<span class="warn" style="color:#8ef0b0">Importováno do Mých her: ${added} ${added === 1 ? 'hra' : added < 5 ? 'hry' : 'her'}.</span>`;
+  if (errors.length) info.innerHTML += `<span class="warn">Nepodařilo se načíst: ${esc(errors.join(' · '))}</span>`;
+});
+$('#applyText').addEventListener('click', () => {
+  tryLoad($('#srcText').value, '', 'vložený text');
+  if (pending) { sel = 'text'; renderSources(); }
+});
+$('#saveTextBtn').addEventListener('click', () => {
+  try {
+    const g = parseGame($('#srcText').value, '');
+    sel = 'my:' + addMyGame(toStored(g));
+    saveMy(); renderSources(); loadSelection(sel);
+  } catch (e) { setError(e instanceof SyntaxError ? 'Text obsahuje chybný JSON: ' + e.message : e.message); }
 });
 $('#teamMinus').addEventListener('click', () => { readTeamInputs(); teamCount = Math.max(1, teamCount - 1); renderTeamInputs(); });
 $('#teamPlus').addEventListener('click',  () => { readTeamInputs(); teamCount = Math.min(8, teamCount + 1); renderTeamInputs(); });
@@ -563,7 +734,7 @@ $('#startBtn').addEventListener('click', () => {
   const names = teamNames.slice(0, teamCount);
   store.set(LS_TEAMS, names);
   state = {
-    game: JSON.parse(JSON.stringify(pending)),
+    game: clone(pending),
     teams: names.map(n => ({ name: n, score: 0 })),
     current: 0, used: {}, history: [],
     settings: {
@@ -579,13 +750,159 @@ $('#startBtn').addEventListener('click', () => {
   showBoard();
 });
 
+/* ---------- EDITOR ---------- */
+let ed = null;
+const blankQ = () => ({ q: '', a: '', img: '' });
+const cellWarn = q => !!q.q.trim() !== !!q.a.trim();
+
+function openEditor(stored, id){
+  const g = stored ? clone(stored) : null;
+  const rows = g ? Math.max(g.values.length, ...g.categories.map(c => c.questions.length)) : 5;
+  const values = [];
+  for (let i = 0; i < rows; i++) values.push(Number(g && g.values[i]) || (i + 1) * 100);
+  const cats = g ? g.categories : Array.from({ length: 5 }, () => ({ name: '', questions: [] }));
+  ed = {
+    id, dirty: false, values,
+    cats: cats.map(c => ({ name: c.name || '', qs: values.map((_, i) => { const q = c.questions[i]; return q ? { q: q.q || '', a: q.a || '', img: q.img || '' } : blankQ(); }) }))
+  };
+  $('#edTitle').value = g ? g.title : '';
+  edMsg(id ? 'Upravuješ hru z Mých her.' : stored ? 'Uloží se jako nová hra do Mých her (původní zůstane beze změny).' : 'Nová hra – vyplň kategorie a otázky. Prázdná políčka na tabuli zůstanou prázdná.');
+  renderEditor();
+  showScreen('edit');
+  $('#edWrap').scrollTo(0, 0);
+  if (!g) $('#edTitle').focus();
+}
+
+function edMsg(text, err){ const m = $('#edMsg'); m.textContent = text; m.className = err ? 'err' : ''; }
+
+function renderEditor(){
+  const N = ed.cats.length, R = ed.values.length, grid = $('#edGrid');
+  grid.style.gridTemplateColumns = `96px repeat(${N}, minmax(230px, 1fr)) auto`;
+  const at = (r, c) => `grid-row:${r};grid-column:${c}`;
+  let h = `<div class="corner" style="${at(1, 1)}">Částka</div>`;
+  ed.cats.forEach((c, ci) => {
+    h += `<div class="ehead" style="${at(1, ci + 2)}">
+      <input type="text" data-cat="${ci}" value="${esc(c.name)}" placeholder="Kategorie ${ci + 1}" aria-label="Název kategorie ${ci + 1}">
+      <div class="tools">
+        <button class="small" data-act="left" data-c="${ci}"${ci === 0 ? ' disabled' : ''} title="Posunout doleva">←</button>
+        <button class="small" data-act="right" data-c="${ci}"${ci === N - 1 ? ' disabled' : ''} title="Posunout doprava">→</button>
+        <button class="small" data-act="delcat" data-c="${ci}"${N === 1 ? ' disabled' : ''} title="Smazat kategorii">✕</button>
+      </div></div>`;
+  });
+  h += `<div style="${at(1, N + 2)}"><button class="btn addcol" data-act="addcat">+ Kategorie</button></div>`;
+  for (let r = 0; r < R; r++) {
+    h += `<div class="evalue" style="${at(r + 2, 1)}">
+      <input type="number" data-val="${r}" value="${ed.values[r]}" step="50" min="0" aria-label="Částka v řádku ${r + 1}">
+      <button class="small" data-act="delrow" data-r="${r}"${R === 1 ? ' disabled' : ''} title="Smazat řádek">✕</button></div>`;
+    ed.cats.forEach((c, ci) => {
+      const q = c.qs[r];
+      h += `<div class="ecell${cellWarn(q) ? ' warn' : ''}" style="${at(r + 2, ci + 2)}" data-c="${ci}" data-r="${r}">
+        <textarea data-f="q" placeholder="Otázka za ${ed.values[r]}" aria-label="Otázka">${esc(q.q)}</textarea>
+        <input type="text" data-f="a" value="${esc(q.a)}" placeholder="Odpověď" aria-label="Odpověď">
+        ${q.img ? `<input type="text" data-f="img" value="${esc(q.img)}" placeholder="Odkaz na obrázek (https://…)">`
+                : '<button class="small" data-act="img">+ obrázek</button>'}
+      </div>`;
+    });
+  }
+  h += `<div style="${at(R + 2, 1)} / span 2"><button class="btn" data-act="addrow">+ Řádek</button></div>`;
+  grid.innerHTML = h;
+}
+
+const catHasContent = c => c.name.trim() || c.qs.some(q => q.q.trim() || q.a.trim());
+const rowHasContent = r => ed.cats.some(c => c.qs[r].q.trim() || c.qs[r].a.trim());
+
+$('#edGrid').addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.cat != null) ed.cats[+t.dataset.cat].name = t.value;
+  else if (t.dataset.val != null) {
+    const r = +t.dataset.val;
+    ed.values[r] = Number(t.value) || 0;
+    document.querySelectorAll(`.ecell[data-r="${r}"] textarea`).forEach(ta => ta.placeholder = 'Otázka za ' + (ed.values[r] || '…'));
+  } else if (t.dataset.f) {
+    const cell = t.closest('.ecell');
+    const q = ed.cats[+cell.dataset.c].qs[+cell.dataset.r];
+    q[t.dataset.f] = t.value;
+    cell.classList.toggle('warn', cellWarn(q));
+  }
+  ed.dirty = true;
+});
+$('#edTitle').addEventListener('input', () => { if (ed) ed.dirty = true; });
+
+$('#edGrid').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  const act = b.dataset.act, ci = +b.dataset.c, r = +b.dataset.r;
+  const swap = (i, j) => { [ed.cats[i], ed.cats[j]] = [ed.cats[j], ed.cats[i]]; };
+  if (act === 'img') {
+    const inp = document.createElement('input');
+    inp.type = 'text'; inp.dataset.f = 'img'; inp.placeholder = 'Odkaz na obrázek (https://…)';
+    b.replaceWith(inp); inp.focus();
+    return;
+  }
+  const after = () => { ed.dirty = true; renderEditor(); };
+  if (act === 'addcat') {
+    ed.cats.push({ name: '', qs: ed.values.map(blankQ) });
+    after();
+    const wrap = $('#edWrap'); wrap.scrollLeft = wrap.scrollWidth;
+    document.querySelector(`.ehead input[data-cat="${ed.cats.length - 1}"]`).focus();
+  } else if (act === 'addrow') {
+    const v = ed.values, last = v[v.length - 1] || 0, step = v.length > 1 ? last - v[v.length - 2] : 100;
+    v.push(last + (step > 0 ? step : 100));
+    ed.cats.forEach(c => c.qs.push(blankQ()));
+    after();
+  } else if (act === 'left' && ci > 0) { swap(ci, ci - 1); after(); }
+  else if (act === 'right' && ci < ed.cats.length - 1) { swap(ci, ci + 1); after(); }
+  else if (act === 'delcat' && ed.cats.length > 1) {
+    const del = () => { ed.cats.splice(ci, 1); after(); };
+    catHasContent(ed.cats[ci]) ? confirmClick(b, del) : del();
+  } else if (act === 'delrow' && ed.values.length > 1) {
+    const del = () => { ed.values.splice(r, 1); ed.cats.forEach(c => c.qs.splice(r, 1)); after(); };
+    rowHasContent(r) ? confirmClick(b, del) : del();
+  }
+});
+
+function editorToStored(){
+  return {
+    title: $('#edTitle').value.trim() || 'Bez názvu',
+    values: ed.values.map(v => Number(v) || 0),
+    categories: ed.cats.map(c => ({
+      name: c.name.trim(),
+      questions: c.qs.map(q => q.q.trim() ? { q: q.q.trim(), a: q.a.trim(), img: q.img.trim() } : null)
+    }))
+  };
+}
+
+function saveEditor(){
+  if (!ed) return;
+  const g = editorToStored();
+  try { normalize(clone(g)); }
+  catch (e) { edMsg('Nelze uložit: ' + e.message + ' Vyplň aspoň jednu otázku.', true); return; }
+  if (ed.id && myGames.some(m => m.id === ed.id)) {
+    const m = myGames.find(x => x.id === ed.id);
+    m.game = g; m.title = g.title; m.updated = Date.now();
+  } else ed.id = addMyGame(g);
+  saveMy();
+  sel = 'my:' + ed.id;
+  ed = null;
+  showScreen('setup');
+  renderSources();
+  loadSelection(sel);
+}
+
+function closeEditor(){ ed = null; showScreen('setup'); }
+
+$('#edSave').addEventListener('click', saveEditor);
+$('#edCancel').addEventListener('click', e => {
+  if (ed && ed.dirty) confirmClick(e.currentTarget, closeEditor); else closeEditor();
+});
+
 /* ---------- HRA ---------- */
 let state = null;
 let qctx = null;
 const save = () => store.set(LS_GAME, state);
 
 function showScreen(id){
-  ['setup', 'board', 'end'].forEach(s => $('#' + s).classList.toggle('hidden', s !== id));
+  ['setup', 'edit', 'board', 'end'].forEach(s => $('#' + s).classList.toggle('hidden', s !== id));
 }
 
 function showBoard(){ showScreen('board'); renderBoard(); }
@@ -748,8 +1065,7 @@ function finishQuestion(){
   closeQuestion();
   save();
   renderBoard();
-  const total = state.game.categories.reduce((s, c) => s + c.questions.length, 0);
-  if (Object.keys(state.used).length >= total) showEnd(true);
+  if (Object.keys(state.used).length >= countQ(state.game)) showEnd(true);
 }
 
 function closeQuestion(){
@@ -843,6 +1159,7 @@ $('#fsBtn').addEventListener('click', toggleFullscreen);
 
 /* ---------- klávesnice ---------- */
 document.addEventListener('keydown', e => {
+  if (ed && (e.ctrlKey || e.metaKey) && e.code === 'KeyS') { e.preventDefault(); saveEditor(); return; }
   if (e.target.matches('input, textarea, select')) return;
   if (qctx) {
     if (e.code === 'Space') { e.preventDefault(); reveal(); }

@@ -14,13 +14,25 @@ hry/
 
 ## Zveřejnění na GitHub Pages
 
-1. Na GitHubu vytvoř nový repozitář (např. `kviz`) a nahraj do něj tyto soubory (*Add file → Upload files*).
-2. *Settings → Pages → Build and deployment → Source: Deploy from a branch*, větev `main`, složka `/ (root)` → *Save*.
-3. Za minutu je hra na adrese `https://<tvuj-ucet>.github.io/kviz/`.
+1. *Settings → Pages → Build and deployment → Source: Deploy from a branch*, větev `main`, složka `/ (root)` → *Save*.
+2. Za minutu je hra na adrese `https://matejkus-edu.github.io/jeopardy/`.
 
-## Přidání nové hry
+## Vytváření her v aplikaci (Moje hry)
 
-1. Do složky `hry/` přidej soubor, např. `dejepis-1-svetova.txt`.
+- **+ Nová hra** otevře editor ve tvaru tabule: sloupce = kategorie, řádky = částky. Do políček píšeš otázku
+  a odpověď, volitelně odkaz na obrázek. Prázdná políčka na tabuli zůstanou prázdná.
+- Částky jdou přepsat (sloupec vlevo), řádky i kategorie přidat, smazat a kategorie přesouvat šipkami.
+- Políčko s otázkou bez odpovědi (nebo naopak) je orámované oranžově.
+- **Uložit** (Ctrl+S) uloží hru do *Mých her*. **✎ Upravit** u ukázky nebo hry z webu vytvoří vlastní kopii.
+- Moje hry jsou uložené **jen v tomto prohlížeči** na tomto počítači. Pro přenos na jiný počítač
+  a jako zálohu použij *Exportovat všechny moje hry (.json)* a na druhém počítači *Importovat…*
+  (smazání dat prohlížeče hry smaže).
+- *Exportovat tuto hru (.txt)* uloží hru v textovém formátu – ten jde i nahrát do repozitáře (viz níže).
+- *Vložit hru jako text* – sem jde vložit hra v textovém formátu (např. vygenerovaná AI).
+
+## Hry nahrané v repozitáři (pro všechny počítače)
+
+1. Do složky `hry/` přidej soubor, např. `dejepis-1-svetova.txt` (třeba exportovaný z aplikace).
 2. Připiš ho do `hry/seznam.json`:
 
 ```json
@@ -30,10 +42,7 @@ hry/
 ]
 ```
 
-Hru jde otevřít i rovnou odkazem: `…/kviz/?hra=dejepis-1-svetova.txt`
-
-Bez nahrávání na GitHub: v aplikaci *Nahrát soubor…* nebo *Vložit nebo upravit obsah jako text*
-(text se dá upravit a stáhnout jako `.txt`).
+Hru jde otevřít i rovnou odkazem: `…/jeopardy/?hra=dejepis-1-svetova.txt`
 
 ## Formát hry (.txt)
 
@@ -58,6 +67,7 @@ Ve kterém roce vzniklo Československo?
 - `> …` odpověď (víc řádků `>` = víc řádků odpovědi)
 - `!adresa` obrázek k otázce (adresa obrázku na webu, nebo soubor nahraný do repozitáře, např. `!hry/obrazky/mucha.jpg`)
 - `hodnoty:` nepovinné; bez nich 100, 200, 300…
+- `-` na samostatném řádku = prázdné políčko
 - řádky začínající `//` jsou poznámky a ignorují se
 - počet kategorií i otázek je libovolný (kategorie nemusí mít stejný počet)
 
