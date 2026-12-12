@@ -1,4 +1,4 @@
-# Kvízová tabule
+# Riskuj! (Jeopardy)
 
 Hra ve stylu „Bereme Historii za 300“ pro promítání ve třídě. Skupiny se střídají, skóre se počítá samo.
 Všechno běží v prohlížeči – nepotřebuje server, funguje na GitHub Pages i otevřená přímo z disku.
