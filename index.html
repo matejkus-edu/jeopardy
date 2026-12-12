@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kvízová tabule</title>
+<style>
+:root{
+  --bg:#0a1438; --bg2:#122259; --card:#0f1c4f; --tile:#1c3ba3; --tile-hi:#2b53cc;
+  --gold:#ffcc33; --text:#ffffff; --muted:#aab7e8; --line:#33478f;
+  --ok:#22c55e; --bad:#ef4444;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+  font-family:system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+/* ---------- NASTAVENÍ ---------- */
+#setup{max-width:920px;margin:0 auto;padding:36px 20px 80px}
+#setup h1{font-size:clamp(2rem,5vw,3.2rem);margin:0 0 4px;letter-spacing:-.02em}
+#setup h1 span{color:var(--gold)}
+.sub{color:var(--muted);margin:0 0 20px}
+.panel{background:var(--bg2);border-radius:18px;padding:20px 22px;margin:16px 0}
+.panel h3{margin:0 0 14px;font-size:1.1rem;color:var(--gold);text-transform:uppercase;letter-spacing:.06em}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select,input[type=text],input[type=number],textarea{
+  background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+select{min-width:260px;flex:1}
+textarea{width:100%;min-height:260px;font-family:ui-monospace,Consolas,monospace;font-size:.92rem;line-height:1.45;margin-top:10px}
+.btn{background:var(--tile);color:#fff;border:none;border-radius:12px;padding:10px 18px;font-weight:700}
+.btn:hover{background:var(--tile-hi)}
+.btn.primary{background:var(--gold);color:#1b1b1b}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--muted)}
+.btn.big{font-size:1.35rem;padding:16px 34px;border-radius:14px}
+.btn:disabled{opacity:.4;cursor:default}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+#loadInfo{margin-top:12px;font-size:.98rem}
+#loadInfo.ok{color:#8ef0b0}
+#loadInfo.err{color:#ff9a9a}
+#loadInfo .warn{color:#ffd27a;display:block;margin-top:4px}
+details summary{cursor:pointer;color:var(--muted);margin-top:14px}
+.help{color:var(--muted);font-size:.9rem;margin:8px 0 0;line-height:1.5}
+.help code{background:var(--card);padding:1px 6px;border-radius:5px;color:#fff}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{width:44px;height:44px;border-radius:10px;border:none;background:var(--tile);color:#fff;font-size:1.4rem;font-weight:700}
+.stepper b{font-size:1.6rem;min-width:30px;text-align:center}
+#teamNames{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:14px}
+#teamNames input{width:100%}
+.opts{display:grid;gap:12px}
+.opts label{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.opts input[type=checkbox]{width:20px;height:20px}
+.opts select{min-width:0;flex:0 1 auto}
+#resume{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:2px solid var(--gold)}
+#resume p{margin:0;flex:1;min-width:200px}
+.start{text-align:center;margin-top:26px}
+
+/* ---------- TABULE ---------- */
+#board{display:flex;flex-direction:column;height:100vh;padding:14px 16px;gap:12px}
+.topbar{display:flex;align-items:center;gap:8px}
+.topbar h2{flex:1;margin:0;font-size:clamp(1.1rem,2.2vw,2.1rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbtn{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:6px 12px;font-size:.95rem}
+.tbtn:hover{color:#fff;border-color:var(--muted)}
+.tbtn:disabled{opacity:.35;cursor:default}
+#grid{flex:1;display:grid;gap:8px;min-height:0}
+.cat{background:var(--card);display:flex;align-items:center;justify-content:center;text-align:center;
+  padding:8px;border-radius:10px;font-weight:800;text-transform:uppercase;line-height:1.15;
+  font-size:clamp(.8rem,1.7vw,1.7rem);letter-spacing:.02em;overflow:hidden}
+.tile{background:var(--tile);border:none;color:var(--gold);border-radius:10px;font-weight:900;
+  font-size:clamp(1.3rem,4.3vw,4.6rem);text-shadow:0 3px 0 rgba(0,0,0,.35);
+  transition:transform .12s,background .12s;min-height:0}
+.tile:hover{background:var(--tile-hi);transform:scale(1.03)}
+.tile.used{background:#0d1845;color:transparent;text-shadow:none;cursor:default;transform:none}
+.tile.empty{visibility:hidden}
+#teams{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.team{min-width:150px;flex:0 1 220px;background:var(--card);border:3px solid transparent;border-radius:14px;
+  padding:6px 14px 8px;text-align:center;position:relative;cursor:pointer;user-select:none}
+.team.current{border-color:var(--gold);box-shadow:0 0 26px rgba(255,204,51,.35)}
+.team .name{font-size:clamp(.9rem,1.4vw,1.4rem);color:var(--muted);font-weight:700}
+.team.current .name{color:var(--gold)}
+.team .score{font-size:clamp(1.6rem,3.2vw,3.2rem);font-weight:900;line-height:1.1}
+.team .score.neg{color:#ff8a8a}
+.team .adj{position:absolute;top:4px;right:4px;display:none;gap:4px}
+.team:hover .adj{display:flex}
+.team .adj button{width:28px;height:28px;border-radius:8px;border:none;background:var(--tile);color:#fff;font-weight:800}
+.turn{font-size:.75em;display:block;color:var(--gold);opacity:.9}
+
+/* ---------- OTÁZKA ---------- */
+#q{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;padding:22px 4vw 20px;z-index:10;gap:12px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:16px;color:var(--muted);
+  font-size:clamp(1rem,2.1vw,2.2rem);text-transform:uppercase;font-weight:800}
+.qhead .val{color:var(--gold)}
+.qwho{text-align:center;color:var(--gold);font-size:clamp(.9rem,1.5vw,1.5rem);font-weight:700}
+.timer{height:12px;background:#1a2a66;border-radius:6px;overflow:hidden;cursor:pointer}
+.timer i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left}
+.timer.over i{background:var(--bad);animation:blink .5s 4}
+@keyframes blink{50%{opacity:.25}}
+.qbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3vh;min-height:0;overflow:auto}
+#qtext{font-size:var(--qsize,4.5vw);font-weight:800;line-height:1.2;max-width:1500px}
+#qimg{max-height:42vh;max-width:80vw;border-radius:12px;object-fit:contain}
+#qanswer{font-size:calc(var(--qsize,4.5vw) * .85);color:var(--gold);font-weight:900;line-height:1.2}
+#qanswer.hidden-ans{visibility:hidden}
+.qfoot{display:flex;flex-direction:column;gap:12px;align-items:center}
+#marks{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.mark{background:var(--card);border:3px solid transparent;border-radius:12px;padding:6px 8px 6px 12px;display:flex;align-items:center;gap:8px}
+.mark.current{border-color:var(--gold)}
+.mark .nm{font-weight:800;font-size:1.05rem}
+.mark button{border:none;border-radius:9px;width:48px;height:42px;font-size:1.35rem;font-weight:900;background:#25367a;color:#fff}
+.mark button.ok.on{background:var(--ok)}
+.mark button.bad.on{background:var(--bad)}
+.mark .delta{min-width:58px;font-weight:900;text-align:right}
+.mark .delta.ok{color:var(--ok)}
+.mark .delta.bad{color:#ff8a8a}
+.mark .delta.pass{color:var(--muted);font-weight:700}
+.mark.tried{opacity:.55}
+.mark .tag{display:block;font-size:.7rem;color:var(--gold);text-transform:uppercase;letter-spacing:.05em}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.keys{color:#6f7fb8;font-size:.8rem;text-align:center}
+
+/* ---------- VÝSLEDKY ---------- */
+#end{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;gap:24px}
+#end h1{font-size:clamp(2.4rem,6vw,5rem);margin:0;color:var(--gold)}
+#ranking{display:flex;flex-direction:column;gap:12px;width:min(820px,100%)}
+.rank{display:flex;align-items:center;gap:20px;background:var(--bg2);border-radius:16px;padding:14px 24px;font-size:clamp(1.2rem,2.6vw,2.4rem);font-weight:800}
+.rank .pos{width:2.2em;text-align:center}
+.rank .nm{flex:1}
+.rank.first{border:3px solid var(--gold);box-shadow:0 0 40px rgba(255,204,51,.3)}
+</style>
+</head>
+<body>
+
+<!-- =============== NASTAVENÍ =============== -->
+<section id="setup">
+  <h1>Kvízová <span>tabule</span></h1>
+  <p class="sub">Vyber obsah, nastav skupiny a spusť hru.</p>
+
+  <div id="resume" class="panel hidden">
+    <p id="resumeText"></p>
+    <button class="btn primary" id="resumeBtn">Pokračovat</button>
+    <button class="btn ghost" id="discardBtn">Zahodit</button>
+  </div>
+
+  <div class="panel">
+    <h3>1 · Obsah hry</h3>
+    <div class="row">
+      <select id="source"></select>
+      <label class="btn filebtn">Nahrát soubor…<input type="file" id="file" accept=".txt,.json,text/plain,application/json"></label>
+    </div>
+    <div id="loadInfo"></div>
+    <details id="editor">
+      <summary>Vložit nebo upravit obsah jako text</summary>
+      <textarea id="srcText" spellcheck="false" placeholder="# Název hry&#10;&#10;## Kategorie&#10;Otázka?&#10;> Odpověď"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="applyText">Načíst z textu</button>
+        <button class="btn ghost" id="downloadText">Stáhnout jako .txt</button>
+      </div>
+      <p class="help">
+        <code># Název hry</code> · <code>## Kategorie</code> · každý další řádek je otázka ·
+        řádek začínající <code>&gt;</code> je odpověď · <code>!https://…</code> přidá obrázek ·
+        volitelně <code>hodnoty: 100, 200, 300, 400, 500</code>
+      </p>
+    </details>
+  </div>
+
+  <div class="panel">
+    <h3>2 · Skupiny</h3>
+    <div class="stepper">
+      <button id="teamMinus" aria-label="Méně skupin">−</button>
+      <b id="teamCount">3</b>
+      <button id="teamPlus" aria-label="Více skupin">+</button>
+      <span style="color:var(--muted)">skupin se bude střídat</span>
+    </div>
+    <div id="teamNames"></div>
+  </div>
+
+  <div class="panel">
+    <h3>3 · Pravidla</h3>
+    <div class="opts">
+      <label>Když skupina na tahu odpoví špatně nebo neví:
+        <select id="optSteal">
+          <option value="next">otázku přebírá další skupina v pořadí</option>
+          <option value="off">otázka končí</option>
+        </select>
+      </label>
+      <label id="stealValueRow">Body za převzatou otázku:
+        <select id="optStealValue">
+          <option value="full">plné</option>
+          <option value="half">polovina</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="optPenalty" checked> Skupině na tahu za špatnou odpověď body odečíst</label>
+      <label>Na tahu je další:
+        <select id="optNext">
+          <option value="rotate">skupina v pořadí (střídání po řadě)</option>
+          <option value="winner">skupina, která odpověděla správně</option>
+        </select>
+      </label>
+      <label>Časomíra na otázku:
+        <select id="optTimer">
+          <option value="0">vypnuto</option>
+          <option value="15">15 s</option>
+          <option value="30">30 s</option>
+          <option value="45">45 s</option>
+          <option value="60">60 s</option>
+          <option value="90">90 s</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="start">
+    <button class="btn primary big" id="startBtn" disabled>Spustit hru ▶</button>
+  </div>
+</section>
+
+<!-- =============== TABULE =============== -->
+<section id="board" class="hidden">
+  <div class="topbar">
+    <h2 id="title"></h2>
+    <button class="tbtn" id="undoBtn" title="Vrátit poslední krok (U)">↶ Zpět</button>
+    <button class="tbtn" id="fsBtn" title="Celá obrazovka (F)">⛶</button>
+    <button class="tbtn" id="resultsBtn">Výsledky</button>
+    <button class="tbtn" id="menuBtn">Menu</button>
+  </div>
+  <div id="grid"></div>
+  <div id="teams"></div>
+</section>
+
+<!-- =============== OTÁZKA =============== -->
+<section id="q" class="hidden">
+  <div class="qhead"><span id="qcat"></span><span class="val" id="qval"></span></div>
+  <div class="qwho" id="qwho"></div>
+  <div class="timer hidden" id="timer" title="Kliknutím spustíš čas znovu"><i></i></div>
+  <div class="qbody">
+    <div id="qtext"></div>
+    <img id="qimg" class="hidden" alt="">
+    <div id="qanswer" class="hidden-ans"></div>
+  </div>
+  <div class="qfoot">
+    <div id="marks"></div>
+    <div class="actions">
+      <button class="btn" id="revealBtn">Ukázat odpověď</button>
+      <button class="btn" id="passBtn">Neví → další</button>
+      <button class="btn primary" id="doneBtn">Hotovo ✓</button>
+      <button class="btn ghost" id="cancelBtn">Zrušit</button>
+    </div>
+    <div class="keys">Mezerník = odpověď · 1–9 = správně · Shift+1–9 = špatně · N = neví · Enter = hotovo · Esc = zrušit</div>
+  </div>
+</section>
+
+<!-- =============== VÝSLEDKY =============== -->
+<section id="end" class="hidden">
+  <h1 id="endTitle">Konec hry</h1>
+  <div id="ranking"></div>
+  <div class="actions">
+    <button class="btn" id="backBtn">Zpět na tabuli</button>
+    <button class="btn primary" id="newBtn">Nová hra</button>
+  </div>
+</section>
+
+<!-- Vestavěná ukázková hra (stejný formát jako soubory ve složce hry/) -->
+<script type="text/plain" id="ukazka">
+# Ukázka – všeobecný přehled
+hodnoty: 100, 200, 300, 400, 500
+
+## Umění
+Kdo namaloval Monu Lisu?
+> Leonardo da Vinci
+Jak se jmenuje Muchův cyklus dvaceti obrazů o dějinách Slovanů?
+> Slovanská epopej
+Který umělecký směr spojujeme se Salvadorem Dalím?
+> Surrealismus
+Kdo složil operu Prodaná nevěsta?
+> Bedřich Smetana
+Jak se nazývá technika malby na vlhkou omítku?
+> Freska
+
+## Historie
+Ve kterém roce vzniklo Československo?
+> 1918
+Kdo byl prvním československým prezidentem?
+> Tomáš Garrigue Masaryk
+Který panovník založil roku 1348 pražskou univerzitu?
+> Karel IV.
+Po které bitvě z roku 1620 následovala rekatolizace českých zemí?
+> Bitva na Bílé hoře
+Ve kterém roce padla Berlínská zeď?
+> 1989
+
+## Zeměpis
+Jaká je nejvyšší hora České republiky?
+> Sněžka
+Jak se jmenuje hlavní město Austrálie?
+> Canberra
+Která řeka je nejdelší na území Česka?
+> Vltava
+Který průliv odděluje Evropu od Afriky?
+> Gibraltarský průliv
+Ve kterém státě leží poušť Atacama?
+> V Chile
+
+## Věda
+Jaká je chemická značka zlata?
+> Au
+Kolik planet má Sluneční soustava?
+> 8
+Kdo formuloval teorii relativity?
+> Albert Einstein
+Ve které organele probíhá fotosyntéza?
+> V chloroplastu
+Který brněnský mnich je považován za zakladatele genetiky?
+> Gregor Johann Mendel
+
+## Film
+Jak se jmenují nejznámější filmové ateliéry v Praze?
+> Barrandov
+Který režisér českého původu získal Oscara za Přelet nad kukaččím hnízdem?
+> Miloš Forman
+Kdo uspořádal roku 1895 první veřejné placené promítání filmu?
+> Bratři Lumièrové
+Jak se nazývá záběr, který ukazuje dění očima postavy?
+> Subjektivní záběr (POV)
+Kdo natočil Křižníka Potěmkina a rozvíjel teorii montáže?
+> Sergej Ejzenštejn
+</script>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const LS_GAME = 'kvizova-tabule-hra-v1';
+const LS_TEAMS = 'kvizova-tabule-tymy-v1';
+const LS_SETTINGS = 'kvizova-tabule-nastaveni-v1';
+
+/* ---------- pomocné ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = s => esc(s).replace(/\n/g, '<br>');
+const store = {
+  get(k){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+
+/* ---------- načítání obsahu ---------- */
+function parseGame(text, hint){
+  const t = String(text).replace(/^﻿/, '').trim();
+  if (!t) throw new Error('Obsah je prázdný.');
+  const raw = t.startsWith('{') ? fromJSON(JSON.parse(t)) : fromText(t);
+  return normalize(raw, hint);
+}
+
+function fromJSON(o){
+  return {
+    title: o.title ?? o.nazev,
+    values: o.values ?? o.hodnoty,
+    categories: (o.categories ?? o.kategorie ?? []).map(c => ({
+      name: c.name ?? c.nazev ?? '',
+      questions: (c.questions ?? c.otazky ?? []).map(q => ({
+        q: q.q ?? q.otazka ?? '', a: q.a ?? q.odpoved ?? '',
+        img: q.img ?? q.obrazek ?? '', value: q.value ?? q.hodnota
+      }))
+    }))
+  };
+}
+
+function fromText(t){
+  const g = { title: '', values: null, categories: [] };
+  let cat = null, q = null;
+  for (const rawLine of t.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('//')) continue;
+    if (line.startsWith('##')) { cat = { name: line.replace(/^##\s*/, ''), questions: [] }; g.categories.push(cat); q = null; continue; }
+    if (line.startsWith('#'))  { g.title = line.replace(/^#\s*/, ''); continue; }
+    const hv = line.match(/^hodnoty\s*:\s*(.+)$/i);
+    if (hv) { g.values = hv[1].split(/[,;\s]+/).map(Number).filter(n => !isNaN(n) && n !== 0); continue; }
+    if (!cat) continue;
+    if (line.startsWith('>')) { if (q) q.a = (q.a ? q.a + '\n' : '') + line.slice(1).trim(); continue; }
+    if (line.startsWith('!')) { if (q) q.img = line.slice(1).trim(); continue; }
+    q = { q: line, a: '', img: '' };
+    cat.questions.push(q);
+  }
+  return g;
+}
+
+function normalize(g, hint){
+  const cats = (g.categories || []).filter(c => c.questions && c.questions.length);
+  if (!cats.length) throw new Error('Nebyla nalezena žádná kategorie s otázkami. Kategorie začíná řádkem „## Název“.');
+  const rows = Math.max(...cats.map(c => c.questions.length));
+  const vals = [];
+  for (let i = 0; i < rows; i++) vals.push(Number(Array.isArray(g.values) ? g.values[i] : 0) || (i + 1) * 100);
+  cats.forEach(c => c.questions.forEach((q, i) => {
+    q.q = String(q.q ?? ''); q.a = String(q.a ?? ''); q.img = q.img || '';
+    q.value = Number(q.value) || vals[i];
+  }));
+  return { title: g.title || hint || 'Kvíz', values: vals, categories: cats };
+}
+
+function toText(g){
+  let s = `# ${g.title}\nhodnoty: ${g.values.join(', ')}\n`;
+  g.categories.forEach(c => {
+    s += `\n## ${c.name}\n`;
+    c.questions.forEach(q => {
+      s += q.q.replace(/\n/g, ' ') + '\n';
+      if (q.img) s += '!' + q.img + '\n';
+      s += '> ' + (q.a || '').replace(/\n/g, '\n> ') + '\n';
+    });
+  });
+  return s;
+}
+
+/* ---------- NASTAVENÍ ---------- */
+const sources = [{ label: 'Ukázková hra (vestavěná)', text: $('#ukazka').textContent }];
+let pending = null;      // načtená hra připravená ke spuštění
+let teamNames = store.get(LS_TEAMS) || [];
+let teamCount = Math.min(8, Math.max(1, teamNames.length || 3));
+
+function setLoaded(game, label){
+  pending = game;
+  const n = game.categories.length;
+  const total = game.categories.reduce((s, c) => s + c.questions.length, 0);
+  const noAns = game.categories.reduce((s, c) => s + c.questions.filter(q => !q.a.trim()).length, 0);
+  const info = $('#loadInfo');
+  info.className = 'ok';
+  info.innerHTML = `✓ <b>${esc(game.title)}</b> — ${n} ${n === 1 ? 'kategorie' : n < 5 ? 'kategorie' : 'kategorií'}, celkem ${total} otázek` +
+    (label ? ` <span style="color:var(--muted)">(${esc(label)})</span>` : '') +
+    (noAns ? `<span class="warn">Pozor: ${noAns} ${noAns === 1 ? 'otázka nemá' : 'otázky nemají'} odpověď (řádek začínající „&gt;“).</span>` : '');
+  $('#srcText').value = toText(game);
+  $('#startBtn').disabled = false;
+}
+
+function setError(msg){
+  pending = null;
+  const info = $('#loadInfo');
+  info.className = 'err';
+  info.textContent = '✗ ' + msg;
+  $('#startBtn').disabled = true;
+}
+
+function tryLoad(text, hint, label){
+  try { setLoaded(parseGame(text, hint), label); }
+  catch (e) { setError(e instanceof SyntaxError ? 'Soubor JSON obsahuje chybu: ' + e.message : e.message); }
+}
+
+async function loadUrl(url, label){
+  try {
+    const r = await fetch(url, { cache: 'no-store' });
+    if (!r.ok) throw new Error();
+    const name = decodeURIComponent(url.split('/').pop().replace(/\.(txt|json)$/i, ''));
+    tryLoad(await r.text(), name, label);
+  } catch (e) {
+    setError(`Soubor „${url}“ se nepodařilo načíst.`);
+  }
+}
+
+function renderSources(selected){
+  $('#source').innerHTML = sources.map((s, i) => `<option value="${i}">${esc(s.label)}</option>`).join('');
+  $('#source').value = String(selected ?? 0);
+}
+
+function selectSource(i){
+  const s = sources[i];
+  if (!s) return;
+  if (s.text != null) tryLoad(s.text, s.label);
+  else loadUrl(s.url, s.url);
+}
+
+function renderTeamInputs(){
+  $('#teamCount').textContent = teamCount;
+  let h = '';
+  for (let i = 0; i < teamCount; i++) {
+    h += `<input type="text" data-i="${i}" value="${esc(teamNames[i] || 'Skupina ' + (i + 1))}" aria-label="Název skupiny ${i + 1}">`;
+  }
+  $('#teamNames').innerHTML = h;
+}
+function readTeamInputs(){
+  document.querySelectorAll('#teamNames input').forEach(inp => {
+    teamNames[+inp.dataset.i] = inp.value.trim() || 'Skupina ' + (+inp.dataset.i + 1);
+  });
+}
+
+async function initSetup(){
+  showResume();
+  try {
+    const r = await fetch('hry/seznam.json', { cache: 'no-store' });
+    if (r.ok) {
+      const list = await r.json();
+      list.forEach(it => {
+        const f = it.soubor ?? it.file;
+        if (f) sources.push({ label: it.nazev ?? it.title ?? f, url: 'hry/' + f });
+      });
+    }
+  } catch (e) { /* bez seznamu (např. otevřeno z disku) jede jen vestavěná ukázka */ }
+
+  const param = new URLSearchParams(location.search).get('hra');
+  if (param) {
+    let idx = sources.findIndex(s => s.url === param || s.url === 'hry/' + param);
+    if (idx < 0) { sources.push({ label: param, url: param.includes('/') ? param : 'hry/' + param }); idx = sources.length - 1; }
+    renderSources(idx);
+    selectSource(idx);
+  } else {
+    renderSources(sources.length > 1 ? 1 : 0);
+    selectSource(sources.length > 1 ? 1 : 0);
+  }
+  renderTeamInputs();
+
+  const st = store.get(LS_SETTINGS);
+  if (st) {
+    $('#optPenalty').checked = st.penalty !== false;
+    if (st.next) $('#optNext').value = st.next;
+    if (st.timer != null) $('#optTimer').value = String(st.timer);
+    if (st.steal) $('#optSteal').value = st.steal;
+    if (st.stealValue) $('#optStealValue').value = st.stealValue;
+  }
+  syncStealRow();
+}
+
+function syncStealRow(){
+  $('#stealValueRow').classList.toggle('hidden', $('#optSteal').value !== 'next');
+}
+$('#optSteal').addEventListener('change', syncStealRow);
+
+function showResume(){
+  const saved = store.get(LS_GAME);
+  const box = $('#resume');
+  if (saved && saved.game && saved.teams) {
+    const done = Object.keys(saved.used || {}).length;
+    const total = saved.game.categories.reduce((s, c) => s + c.questions.length, 0);
+    $('#resumeText').innerHTML = `Rozehraná hra <b>${esc(saved.game.title)}</b> (odehráno ${done}/${total} otázek, počet skupin: ${saved.teams.length}).`;
+    box.classList.remove('hidden');
+  } else box.classList.add('hidden');
+}
+
+$('#source').addEventListener('change', e => selectSource(+e.target.value));
+$('#file').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => tryLoad(rd.result, f.name.replace(/\.(txt|json)$/i, ''), f.name);
+  rd.readAsText(f, 'utf-8');
+  e.target.value = '';
+});
+$('#applyText').addEventListener('click', () => tryLoad($('#srcText').value, '', 'vlastní text'));
+$('#downloadText').addEventListener('click', () => {
+  const txt = $('#srcText').value;
+  const title = (txt.match(/^#\s*(.+)$/m) || [, 'kviz'])[1];
+  const name = title.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'kviz';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' }));
+  a.download = name + '.txt';
+  document.body.appendChild(a); a.click(); a.remove();
+});
+$('#teamMinus').addEventListener('click', () => { readTeamInputs(); teamCount = Math.max(1, teamCount - 1); renderTeamInputs(); });
+$('#teamPlus').addEventListener('click',  () => { readTeamInputs(); teamCount = Math.min(8, teamCount + 1); renderTeamInputs(); });
+$('#resumeBtn').addEventListener('click', () => { state = store.get(LS_GAME); if (state) showBoard(); });
+$('#discardBtn').addEventListener('click', () => { store.del(LS_GAME); showResume(); });
+
+$('#startBtn').addEventListener('click', () => {
+  if (!pending) return;
+  readTeamInputs();
+  const names = teamNames.slice(0, teamCount);
+  store.set(LS_TEAMS, names);
+  state = {
+    game: JSON.parse(JSON.stringify(pending)),
+    teams: names.map(n => ({ name: n, score: 0 })),
+    current: 0, used: {}, history: [],
+    settings: {
+      penalty: $('#optPenalty').checked,
+      next: $('#optNext').value,
+      timer: +$('#optTimer').value,
+      steal: $('#optSteal').value,
+      stealValue: $('#optStealValue').value
+    }
+  };
+  store.set(LS_SETTINGS, state.settings);
+  save();
+  showBoard();
+});
+
+/* ---------- HRA ---------- */
+let state = null;
+let qctx = null;
+const save = () => store.set(LS_GAME, state);
+
+function showScreen(id){
+  ['setup', 'board', 'end'].forEach(s => $('#' + s).classList.toggle('hidden', s !== id));
+}
+
+function showBoard(){ showScreen('board'); renderBoard(); }
+
+function renderBoard(){
+  const g = state.game, cats = g.categories, rows = g.values.length;
+  $('#title').textContent = g.title;
+  const grid = $('#grid');
+  grid.style.gridTemplateColumns = `repeat(${cats.length}, minmax(0,1fr))`;
+  grid.style.gridTemplateRows = `minmax(56px, .8fr) repeat(${rows}, minmax(0,1fr))`;
+  let h = cats.map(c => `<div class="cat">${fmt(c.name)}</div>`).join('');
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cats.length; c++) {
+      const q = cats[c].questions[r];
+      if (!q) { h += '<div class="tile empty"></div>'; continue; }
+      const used = state.used[c + '-' + r];
+      h += `<button class="tile${used ? ' used' : ''}" data-c="${c}" data-r="${r}"${used ? ' disabled' : ''}>${q.value}</button>`;
+    }
+  }
+  grid.innerHTML = h;
+  renderTeams();
+}
+
+function renderTeams(){
+  $('#teams').innerHTML = state.teams.map((t, i) => `
+    <div class="team${i === state.current ? ' current' : ''}" data-i="${i}" title="Kliknutím nastavíš, kdo je na tahu">
+      <div class="name">${esc(t.name)}${i === state.current ? '<span class="turn">na tahu</span>' : ''}</div>
+      <div class="score${t.score < 0 ? ' neg' : ''}">${t.score}</div>
+      <div class="adj"><button data-adj="-1" data-i="${i}" title="Ubrat body">−</button><button data-adj="1" data-i="${i}" title="Přidat body">+</button></div>
+    </div>`).join('');
+  $('#undoBtn').disabled = !state.history.length;
+}
+
+$('#grid').addEventListener('click', e => {
+  const t = e.target.closest('.tile');
+  if (t && !t.disabled && !t.classList.contains('empty')) openQuestion(+t.dataset.c, +t.dataset.r);
+});
+
+$('#teams').addEventListener('click', e => {
+  const adj = e.target.closest('[data-adj]');
+  if (adj) {
+    e.stopPropagation();
+    const i = +adj.dataset.i, delta = +adj.dataset.adj * (state.game.values[0] || 100);
+    state.teams[i].score += delta;
+    state.history.push({ type: 'adj', i, delta });
+    save(); renderTeams();
+    return;
+  }
+  const team = e.target.closest('.team');
+  if (team) { state.current = +team.dataset.i; save(); renderTeams(); }
+});
+
+/* ---------- otázka ---------- */
+const curQ = () => state.game.categories[qctx.c].questions[qctx.r];
+const stealOn = () => (state.settings.steal || 'next') === 'next';
+
+function openQuestion(c, r){
+  qctx = { c, r, marks: state.teams.map(() => null), first: state.current, revealed: false, answering: state.current };
+  const q = curQ();
+  $('#qcat').textContent = state.game.categories[c].name;
+  $('#qval').textContent = q.value;
+  $('#qtext').innerHTML = fmt(q.q);
+  const len = q.q.length;
+  const size = len < 40 ? 'min(5.6vw, 10vh)' : len < 90 ? 'min(4.4vw, 8vh)' : len < 180 ? 'min(3.3vw, 6vh)' : 'min(2.6vw, 4.6vh)';
+  $('#q').style.setProperty('--qsize', size);
+  const img = $('#qimg');
+  if (q.img) { img.src = q.img; img.classList.remove('hidden'); } else { img.removeAttribute('src'); img.classList.add('hidden'); }
+  $('#qanswer').innerHTML = fmt(q.a || '(odpověď nebyla zadána)');
+  $('#qanswer').classList.add('hidden-ans');
+  $('#revealBtn').disabled = false;
+  $('#passBtn').textContent = stealOn() ? 'Neví → další' : 'Neví';
+  $('#q').classList.remove('hidden');
+  refreshQuestion();
+  startTimer();
+}
+
+/* Kdo má teď právo odpovídat: skupina na tahu, po špatné odpovědi / „neví“ další v pořadí. */
+function answeringTeam(){
+  if (qctx.marks.includes('ok')) return null;
+  const n = state.teams.length;
+  if (!stealOn()) return qctx.marks[qctx.first] === null ? qctx.first : null;
+  for (let k = 0; k < n; k++) {
+    const i = (qctx.first + k) % n;
+    if (qctx.marks[i] === null) return i;
+  }
+  return null;
+}
+
+/* Body pro skupinu i podle jejího označení. */
+function deltaFor(i, m){
+  const val = curQ().value;
+  if (m === 'ok') return (i === qctx.first || state.settings.stealValue !== 'half') ? val : Math.round(val / 2);
+  if (m === 'bad') return (i === qctx.first && state.settings.penalty) ? -val : 0;
+  return 0;
+}
+
+function refreshQuestion(){
+  const prev = qctx.answering;
+  const a = answeringTeam();
+  qctx.answering = a;
+  const okIdx = qctx.marks.indexOf('ok');
+  let who;
+  if (okIdx >= 0) who = 'Správně odpověděla: ' + state.teams[okIdx].name;
+  else if (a === null) who = 'Nikdo neodpověděl správně';
+  else if (a === qctx.first) who = 'Odpovídá: ' + state.teams[a].name;
+  else who = 'Otázku přebírá: ' + state.teams[a].name + (state.settings.stealValue === 'half' ? ' (za poloviční body)' : '');
+  $('#qwho').textContent = who;
+  $('#passBtn').disabled = a === null;
+  if (a === null && okIdx < 0) reveal();                       // všichni to zkusili → ukázat odpověď
+  if (a !== null && prev !== null && a !== prev && a !== qctx.first) startTimer();  // nová skupina = nový čas
+  renderMarks();
+}
+
+function renderMarks(){
+  $('#marks').innerHTML = state.teams.map((t, i) => {
+    const m = qctx.marks[i];
+    const d = deltaFor(i, m);
+    const txt = m === 'pass' ? 'neví' : m ? (d > 0 ? '+' + d : d < 0 ? '−' + (-d) : '0') : '';
+    const tag = i === qctx.answering ? '<span class="tag">odpovídá</span>' : '';
+    return `<div class="mark${i === qctx.answering ? ' current' : ''}${m === 'bad' || m === 'pass' ? ' tried' : ''}">
+      <span class="nm">${tag}${i + 1}. ${esc(t.name)}</span>
+      <button class="ok${m === 'ok' ? ' on' : ''}" data-m="ok" data-i="${i}" title="Správně">✓</button>
+      <button class="bad${m === 'bad' ? ' on' : ''}" data-m="bad" data-i="${i}" title="Špatně">✗</button>
+      <span class="delta ${m || ''}">${txt}</span></div>`;
+  }).join('');
+}
+
+function toggleMark(i, kind){
+  if (qctx.marks[i] === kind) qctx.marks[i] = null;
+  else {
+    if (kind === 'ok') qctx.marks = qctx.marks.map(m => m === 'ok' ? null : m);  // správně jen jedna skupina
+    qctx.marks[i] = kind;
+    if (kind === 'ok') reveal();
+  }
+  refreshQuestion();
+}
+
+function passTurn(){
+  const a = answeringTeam();
+  if (a === null) return;
+  qctx.marks[a] = 'pass';
+  refreshQuestion();
+}
+
+function reveal(){
+  qctx.revealed = true;
+  $('#qanswer').classList.remove('hidden-ans');
+  $('#revealBtn').disabled = true;
+}
+
+function finishQuestion(){
+  if (!qctx) return;
+  const key = qctx.c + '-' + qctx.r;
+  const deltas = qctx.marks.map((m, i) => deltaFor(i, m));
+  deltas.forEach((d, i) => state.teams[i].score += d);
+  state.history.push({ type: 'q', key, deltas, prevCurrent: state.current });
+  state.used[key] = true;
+  const winner = qctx.marks.indexOf('ok');
+  state.current = (state.settings.next === 'winner' && winner >= 0) ? winner : (qctx.first + 1) % state.teams.length;
+  closeQuestion();
+  save();
+  renderBoard();
+  const total = state.game.categories.reduce((s, c) => s + c.questions.length, 0);
+  if (Object.keys(state.used).length >= total) showEnd(true);
+}
+
+function closeQuestion(){
+  stopTimer();
+  $('#q').classList.add('hidden');
+  qctx = null;
+}
+
+$('#marks').addEventListener('click', e => {
+  const b = e.target.closest('button[data-m]');
+  if (b) toggleMark(+b.dataset.i, b.dataset.m);
+});
+$('#passBtn').addEventListener('click', passTurn);
+$('#revealBtn').addEventListener('click', reveal);
+$('#doneBtn').addEventListener('click', finishQuestion);
+$('#cancelBtn').addEventListener('click', closeQuestion);
+
+/* ---------- časomíra ---------- */
+let timerRAF = null, beeped = false;
+function startTimer(){
+  stopTimer();
+  const secs = state.settings.timer, box = $('#timer'), bar = box.querySelector('i');
+  if (!secs) { box.classList.add('hidden'); return; }
+  box.classList.remove('hidden', 'over');
+  beeped = false;
+  const t0 = performance.now();
+  const tick = now => {
+    const left = Math.max(0, 1 - (now - t0) / (secs * 1000));
+    bar.style.transform = `scaleX(${left})`;
+    if (left > 0) timerRAF = requestAnimationFrame(tick);
+    else { box.classList.add('over'); bar.style.transform = 'scaleX(1)'; if (!beeped) { beeped = true; beep(); } }
+  };
+  timerRAF = requestAnimationFrame(tick);
+}
+function stopTimer(){ if (timerRAF) cancelAnimationFrame(timerRAF); timerRAF = null; }
+$('#timer').addEventListener('click', startTimer);
+
+let audioCtx = null;
+function beep(){
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'square'; o.frequency.value = 330;
+    g.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.8);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + 0.8);
+  } catch (e) {}
+}
+
+/* ---------- zpět, výsledky, menu ---------- */
+function undo(){
+  const h = state.history.pop();
+  if (!h) return;
+  if (h.type === 'q') {
+    h.deltas.forEach((d, i) => state.teams[i].score -= d);
+    delete state.used[h.key];
+    state.current = h.prevCurrent;
+  } else if (h.type === 'adj') {
+    state.teams[h.i].score -= h.delta;
+  }
+  save();
+  showBoard();
+}
+
+function showEnd(finished){
+  $('#endTitle').textContent = finished ? 'Konec hry' : 'Průběžné pořadí';
+  const sorted = state.teams.map((t, i) => ({ ...t, i })).sort((a, b) => b.score - a.score);
+  let pos = 0, prev = null;
+  $('#ranking').innerHTML = sorted.map((t, k) => {
+    if (t.score !== prev) { pos = k + 1; prev = t.score; }
+    const medal = pos === 1 ? '🥇' : pos === 2 ? '🥈' : pos === 3 ? '🥉' : pos + '.';
+    return `<div class="rank${pos === 1 ? ' first' : ''}"><span class="pos">${medal}</span><span class="nm">${esc(t.name)}</span><span>${t.score}</span></div>`;
+  }).join('');
+  showScreen('end');
+}
+
+$('#undoBtn').addEventListener('click', undo);
+$('#resultsBtn').addEventListener('click', () => showEnd(false));
+$('#menuBtn').addEventListener('click', () => { showScreen('setup'); showResume(); });
+$('#backBtn').addEventListener('click', showBoard);
+$('#newBtn').addEventListener('click', () => { store.del(LS_GAME); state = null; showScreen('setup'); showResume(); });
+
+function toggleFullscreen(){
+  try {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  } catch (e) {}
+}
+$('#fsBtn').addEventListener('click', toggleFullscreen);
+
+/* ---------- klávesnice ---------- */
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input, textarea, select')) return;
+  if (qctx) {
+    if (e.code === 'Space') { e.preventDefault(); reveal(); }
+    else if (e.key === 'Enter') { e.preventDefault(); finishQuestion(); }
+    else if (e.key === 'Escape') { closeQuestion(); }
+    else if (e.code === 'KeyN') { e.preventDefault(); passTurn(); }
+    else {
+      const m = e.code.match(/^(?:Digit|Numpad)([1-9])$/);
+      if (m && +m[1] <= state.teams.length) { e.preventDefault(); toggleMark(+m[1] - 1, e.shiftKey ? 'bad' : 'ok'); }
+    }
+    return;
+  }
+  if (!$('#board').classList.contains('hidden')) {
+    if (e.code === 'KeyF') toggleFullscreen();
+    else if (e.code === 'KeyU' || ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ')) { e.preventDefault(); undo(); }
+  }
+});
+
+initSetup();
+})();
+</script>
+</body>
+</html>

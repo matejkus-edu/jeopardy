@@ -1,0 +1,62 @@
+# Ukázka – všeobecný přehled
+hodnoty: 100, 200, 300, 400, 500
+
+## Umění
+Kdo namaloval Monu Lisu?
+> Leonardo da Vinci
+Jak se jmenuje Muchův cyklus dvaceti obrazů o dějinách Slovanů?
+> Slovanská epopej
+Který umělecký směr spojujeme se Salvadorem Dalím?
+> Surrealismus
+Kdo složil operu Prodaná nevěsta?
+> Bedřich Smetana
+Jak se nazývá technika malby na vlhkou omítku?
+> Freska
+
+## Historie
+Ve kterém roce vzniklo Československo?
+> 1918
+Kdo byl prvním československým prezidentem?
+> Tomáš Garrigue Masaryk
+Který panovník založil roku 1348 pražskou univerzitu?
+> Karel IV.
+Po které bitvě z roku 1620 následovala rekatolizace českých zemí?
+> Bitva na Bílé hoře
+Ve kterém roce padla Berlínská zeď?
+> 1989
+
+## Zeměpis
+Jaká je nejvyšší hora České republiky?
+> Sněžka
+Jak se jmenuje hlavní město Austrálie?
+> Canberra
+Která řeka je nejdelší na území Česka?
+> Vltava
+Který průliv odděluje Evropu od Afriky?
+> Gibraltarský průliv
+Ve kterém státě leží poušť Atacama?
+> V Chile
+
+## Věda
+Jaká je chemická značka zlata?
+> Au
+Kolik planet má Sluneční soustava?
+> 8
+Kdo formuloval teorii relativity?
+> Albert Einstein
+Ve které organele probíhá fotosyntéza?
+> V chloroplastu
+Který brněnský mnich je považován za zakladatele genetiky?
+> Gregor Johann Mendel
+
+## Film
+Jak se jmenují nejznámější filmové ateliéry v Praze?
+> Barrandov
+Který režisér českého původu získal Oscara za Přelet nad kukaččím hnízdem?
+> Miloš Forman
+Kdo uspořádal roku 1895 první veřejné placené promítání filmu?
+> Bratři Lumièrové
+Jak se nazývá záběr, který ukazuje dění očima postavy?
+> Subjektivní záběr (POV)
+Kdo natočil Křižníka Potěmkina a rozvíjel teorii montáže?
+> Sergej Ejzenštejn
