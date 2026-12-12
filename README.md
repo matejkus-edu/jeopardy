@@ -7,6 +7,7 @@ Všechno běží v prohlížeči – nepotřebuje server, funguje na GitHub Page
 
 ```
 index.html        celá aplikace
+fonts/            písma (Onest, Unbounded) – hra funguje i bez internetu
 hry/
   seznam.json     seznam her, které se nabízejí v menu
   ukazka.txt      ukázková hra
