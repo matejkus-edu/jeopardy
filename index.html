@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Riskuj! (Jeopardy)</title>
-<script>try{var t=JSON.parse(localStorage.getItem('kvizova-tabule-tema-v1'));if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=JSON.parse(localStorage.getItem('kvizova-tabule-tema-v1'));document.documentElement.dataset.theme=t||'educanet'}catch(e){}</script>
 <style>
 /* Písma jsou uložená v repozitáři (fonts/), takže hra funguje i bez internetu. */
 @font-face{font-family:Onest;font-weight:400;font-display:swap;src:url(fonts/onest-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -24,6 +24,7 @@
   --kobalt:#0f8a7c; --kobalt2:#14a291; --pouzite:#16444a;
   --maslo:#ffd166; --maslo2:#ffdc8a; --maslo-text:#ffd166; --na-maslu:#1d1a0e;
   --snih:#effaf8; --mlha:#8fb9b4; --keys:#5c8984;
+  --t0:var(--kobalt); --t1:var(--kobalt); --t2:var(--kobalt); --tile-text:var(--maslo);
   --ok:#34d399; --bad:#f87171; --ok-text:#9ef0cf; --err-text:#ffb0b0; --warn:#e0a83a; --warn-text:#ffd88a; --neg:#ff9b9b;
   --disp:Unbounded,"Arial Black",system-ui,sans-serif;
   --text:Onest,system-ui,"Segoe UI",Roboto,Arial,sans-serif;
@@ -47,12 +48,39 @@
   --maslo:#ffd85e; --maslo2:#ffe17f; --maslo-text:#ffd85e; --na-maslu:#141a33;
   --snih:#f4f6fc; --mlha:#909ac6; --keys:#5f6a9c;
 }
+[data-theme="educanet"]{
+  --noc:#0c113f; --sal:#171d57; --sal2:#222a6e; --sal3:#2c3582; --pole:#080c30; --cara:#2a3378;
+  --kobalt:#00a8b9; --t0:#f3b21f; --t1:#ec6b10; --t2:#00a8b9; --tile-text:#0c113f; --pouzite:#232a66;
+  --maslo:#f3b21f; --maslo2:#f7c34c; --maslo-text:#f3b21f; --na-maslu:#0c113f;
+  --snih:#ffffff; --mlha:#9ea4cf; --keys:#646b9c;
+}
+[data-theme="vanoce"]{
+  --noc:#0d281f; --sal:#15392c; --sal2:#1e4a3a; --sal3:#275b48; --pole:#091e17; --cara:#2b5a47;
+  --kobalt:#b8283b; --t0:#b8283b; --t1:#b8283b; --t2:#b8283b; --tile-text:#f6cb5a; --pouzite:#1d4535;
+  --maslo:#f6cb5a; --maslo2:#f9d97f; --maslo-text:#f6cb5a; --na-maslu:#2a1d00;
+  --snih:#fdfaf2; --mlha:#a8c3b6; --keys:#6a8a7c;
+}
+[data-theme="vanoce"] .tile.alt-1{background:#2b7a53}
+[data-theme="vanoce"] .cat.alt-1{border-color:#2b7a53}
+[data-theme="vanoce"] .tile.used{background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8c3b6' stroke-opacity='.28' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2M4.2 10.6l3.4-.6-1.2-3.2M19.8 13.4l-3.4.6 1.2 3.2M4.2 13.4l3.4.6-1.2 3.2M19.8 10.6l-3.4-.6 1.2-3.2'/%3E%3C/svg%3E") center / auto 46% no-repeat}
+
+/* vánoční ozdoby – zobrazí se jen v tématu Vánoce */
+.xmas{display:none}
+[data-theme="vanoce"] .xmas{display:inline-block}
+.xmas svg{width:100%;height:100%;display:block}
+#setup h1 .xmas{width:.62em;height:.62em;margin-right:.18em;vertical-align:-.02em;color:var(--maslo)}
+.topbar .xmas{width:clamp(24px,2.4vw,40px);height:clamp(24px,2.4vw,40px);color:var(--maslo);flex:none}
+#end .xmas{width:clamp(48px,6vw,80px);height:clamp(48px,6vw,80px);color:var(--maslo)}
+#snow{display:none;position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+[data-theme="vanoce"] #snow{display:block}
+#snow i{position:absolute;top:-20px;border-radius:50%;background:#fff;animation:snow linear infinite}
+@keyframes snow{to{transform:translate(var(--dx),110vh)}}
 /* světlé téma: bílé karty potřebují jemný obrys */
 [data-theme="krida"] .panel,[data-theme="krida"] .team,[data-theme="krida"] .ecell,[data-theme="krida"] .rank,[data-theme="krida"] .mark{box-shadow:0 0 0 1px var(--cara)}
 [data-theme="krida"] .mark.current{box-shadow:none}
 [data-theme="krida"] .team.current,[data-theme="krida"] .rank.first{box-shadow:none}
 [data-theme="krida"] .mark button.ok.on,[data-theme="krida"] .mark button.bad.on{color:#fff}
-[data-theme="krida"] .tile{color:var(--maslo)}
+
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--noc);color:var(--snih);font-family:var(--text);-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -81,7 +109,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--maslo);b
 /* ---------- NASTAVENÍ ---------- */
 #setup{max-width:780px;margin:0 auto;padding:56px 24px 96px}
 #setup h1{font-family:var(--disp);font-weight:800;font-size:clamp(2.6rem,7vw,4.4rem);line-height:1;margin:0;letter-spacing:-.02em}
-#setup h1 span{font-family:var(--text);font-weight:600;font-size:.36em;color:var(--mlha);letter-spacing:0;margin-left:.3em;vertical-align:.45em}
+#setup h1 .h1sub{font-family:var(--text);font-weight:600;font-size:.36em;color:var(--mlha);letter-spacing:0;margin-left:.3em;vertical-align:.45em}
 .sub{color:var(--mlha);margin:14px 0 36px;font-size:1.05rem}
 .panel{background:var(--sal);border-radius:20px;padding:24px 26px;margin:14px 0}
 .panel h3{display:flex;align-items:center;gap:12px;margin:0 0 18px;font-size:1.2rem;font-weight:800}
@@ -143,10 +171,12 @@ details summary:hover{color:var(--snih)}
 #grid{flex:1;display:grid;column-gap:12px;row-gap:12px;min-height:0}
 .cat{display:flex;align-items:flex-end;justify-content:center;text-align:center;padding:0 6px 10px;
   font-weight:800;font-size:clamp(.85rem,1.75vw,1.75rem);line-height:1.15;border-bottom:3px solid var(--kobalt);overflow:hidden}
-.tile{background:var(--kobalt);border:none;color:var(--maslo);border-radius:16px;
+.tile{background:var(--kobalt);border:none;color:var(--tile-text);border-radius:16px;
   font-family:var(--disp);font-weight:800;font-size:clamp(1.2rem,3.6vw,3.9rem);letter-spacing:-.02em;
-  font-variant-numeric:tabular-nums;transition:background .15s,transform .15s;min-height:0}
-.tile:hover{background:var(--kobalt2);transform:translateY(-2px)}
+  font-variant-numeric:tabular-nums;transition:filter .15s,transform .15s;min-height:0}
+.tile.col-0{background:var(--t0)} .tile.col-1{background:var(--t1)} .tile.col-2{background:var(--t2)}
+.cat.col-0{border-color:var(--t0)} .cat.col-1{border-color:var(--t1)} .cat.col-2{border-color:var(--t2)}
+.tile:hover{filter:brightness(1.1);transform:translateY(-2px)}
 .tile.used{background:transparent;box-shadow:inset 0 0 0 1.5px var(--pouzite);color:transparent;cursor:default;transform:none}
 .tile.empty{visibility:hidden}
 #teams{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
@@ -207,15 +237,16 @@ details summary:hover{color:var(--snih)}
 .rank > span:last-child{font-family:var(--disp);font-variant-numeric:tabular-nums}
 .rank.first{background:var(--maslo);color:var(--na-maslu)}
 
-@media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
+@media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} #snow{display:none!important} }
 @media (max-width:640px){ #setup{padding-top:32px} .panel{padding:20px} }
 </style>
 </head>
 <body>
+<div id="snow" aria-hidden="true"></div>
 
 <!-- =============== NASTAVENÍ =============== -->
 <section id="setup">
-  <h1>Riskuj! <span>(Jeopardy)</span></h1>
+  <h1><span class="xmas" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l-4.5 6h2.5l-4 5.5h3l-3.5 5h13l-3.5-5h3l-4-5.5h2.5z"/><path d="M12 19v2.5"/></svg></span>Riskuj! <span class="h1sub">(Jeopardy)</span></h1>
   <p class="sub">Vyber hru, nastav skupiny a pravidla a spusť ji na projektoru.</p>
 
   <div id="resume" class="panel hidden">
@@ -291,6 +322,8 @@ details summary:hover{color:var(--snih)}
       </label>
       <label>Barvy:
         <select id="optTheme">
+          <option value="educanet">Educanet – barvy školy</option>
+          <option value="vanoce">Vánoce</option>
           <option value="more">Moře – tyrkysová a slunečnicová</option>
           <option value="svestka">Švestka – fialová a mátová</option>
           <option value="krida">Křída – světlé (do světlé třídy)</option>
@@ -329,6 +362,7 @@ details summary:hover{color:var(--snih)}
 <!-- =============== TABULE =============== -->
 <section id="board" class="hidden">
   <div class="topbar">
+    <span class="xmas" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l-4.5 6h2.5l-4 5.5h3l-3.5 5h13l-3.5-5h3l-4-5.5h2.5z"/><path d="M12 19v2.5"/></svg></span>
     <h2 id="title"></h2>
     <button class="tbtn" id="undoBtn" title="Vrátit poslední krok (U)">↶ Zpět</button>
     <button class="tbtn" id="fsBtn" title="Celá obrazovka (F)">⛶</button>
@@ -363,6 +397,7 @@ details summary:hover{color:var(--snih)}
 
 <!-- =============== VÝSLEDKY =============== -->
 <section id="end" class="hidden">
+  <span class="xmas" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3l2.6 5.5 6 .8-4.4 4.1 1.1 5.9L12 16.4l-5.3 2.9 1.1-5.9-4.4-4.1 6-.8z"/></svg></span>
   <h1 id="endTitle">Konec hry</h1>
   <div id="ranking"></div>
   <div class="actions">
@@ -712,10 +747,22 @@ function syncStealRow(){
   $('#stealValueRow').classList.toggle('hidden', $('#optSteal').value !== 'next');
 }
 $('#optSteal').addEventListener('change', syncStealRow);
+function makeSnow(){
+  const box = $('#snow');
+  if (box.childElementCount) return;
+  let h = '';
+  for (let i = 0; i < 34; i++) {
+    const size = (3 + Math.random() * 6).toFixed(1);
+    h += `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${size}px;height:${size}px;opacity:${(0.15 + Math.random() * 0.4).toFixed(2)};` +
+         `--dx:${(Math.random() * 80 - 40).toFixed(0)}px;animation-duration:${(14 + Math.random() * 16).toFixed(1)}s;animation-delay:-${(Math.random() * 30).toFixed(1)}s"></i>`;
+  }
+  box.innerHTML = h;
+}
 function applyTheme(t){
-  if (!['more', 'svestka', 'krida', 'modra'].includes(t)) t = 'more';
+  if (!['educanet', 'vanoce', 'more', 'svestka', 'krida', 'modra'].includes(t)) t = 'educanet';
   document.documentElement.dataset.theme = t;
   $('#optTheme').value = t;
+  if (t === 'vanoce') makeSnow();
 }
 applyTheme(store.get(LS_THEME));
 $('#optTheme').addEventListener('change', e => { applyTheme(e.target.value); store.set(LS_THEME, e.target.value); });
@@ -984,13 +1031,13 @@ function renderBoard(){
   const grid = $('#grid');
   grid.style.gridTemplateColumns = `repeat(${cats.length}, minmax(0,1fr))`;
   grid.style.gridTemplateRows = `minmax(56px, .8fr) repeat(${rows}, minmax(0,1fr))`;
-  let h = cats.map(c => `<div class="cat">${fmt(c.name)}</div>`).join('');
+  let h = cats.map((c, i) => `<div class="cat col-${i % 3} alt-${i % 2}">${fmt(c.name)}</div>`).join('');
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cats.length; c++) {
       const q = cats[c].questions[r];
       if (!q) { h += '<div class="tile empty"></div>'; continue; }
       const used = state.used[c + '-' + r];
-      h += `<button class="tile${used ? ' used' : ''}" data-c="${c}" data-r="${r}"${used ? ' disabled' : ''}>${q.value}</button>`;
+      h += `<button class="tile col-${c % 3} alt-${c % 2}${used ? ' used' : ''}" data-c="${c}" data-r="${r}"${used ? ' disabled' : ''}>${q.value}</button>`;
     }
   }
   grid.innerHTML = h;

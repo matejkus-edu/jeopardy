@@ -86,8 +86,12 @@ Funguje i JSON: `{"title": "...", "categories": [{"name": "...", "questions": [{
 
 ## Barvy
 
-V nastavení (krok 3) jde vybrat barevné téma: **Moře** (výchozí), **Švestka**, **Křída** (světlé – lepší do světlé
-třídy, kde tmavé barvy na projektoru blednou) a **Klasická modrá**. Volba se pamatuje.
+V nastavení (krok 3) jde vybrat barevné téma (volba se pamatuje):
+
+- **Educanet** (výchozí) – tmavě modrá a barvy školy; sloupce se střídají žlutá / oranžová / tyrkysová
+- **Vánoce** – jedlová zelená, červená a zlatá, jemné sněžení, stromeček, vločky na odehraných políčkách
+- **Moře**, **Švestka**, **Klasická modrá**
+- **Křída** – světlé, lepší do světlé třídy, kde tmavé barvy na projektoru blednou
 
 ## Ovládání při hře
 
