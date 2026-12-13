@@ -171,7 +171,7 @@ details summary:hover{color:var(--snih)}
 .tbtn:disabled{opacity:.3;cursor:default}
 #grid{flex:1;display:grid;column-gap:12px;row-gap:12px;min-height:0}
 .cat{display:flex;align-items:flex-end;justify-content:center;text-align:center;padding:0 6px 10px;
-  font-weight:800;font-size:clamp(.85rem,1.75vw,1.75rem);line-height:1.15;border-bottom:3px solid var(--kobalt);overflow:hidden}
+  font-weight:800;font-size:clamp(.85rem,1.6vw,1.6rem);line-height:1.15;border-bottom:3px solid var(--kobalt);text-wrap:balance;overflow-wrap:anywhere;hyphens:auto}
 .tile{background:var(--kobalt);border:none;color:var(--tile-text);border-radius:16px;
   font-family:var(--disp);font-weight:800;font-size:clamp(1.2rem,3.6vw,3.9rem);letter-spacing:-.02em;
   font-variant-numeric:tabular-nums;transition:filter .15s,transform .15s;min-height:0}
@@ -1046,7 +1046,7 @@ function renderBoard(){
   $('#title').textContent = g.title;
   const grid = $('#grid');
   grid.style.gridTemplateColumns = `repeat(${cats.length}, minmax(0,1fr))`;
-  grid.style.gridTemplateRows = `minmax(56px, .8fr) repeat(${rows}, minmax(0,1fr))`;
+  grid.style.gridTemplateRows = `minmax(56px, auto) repeat(${rows}, minmax(0,1fr))`;
   let h = cats.map((c, i) => `<div class="cat col-${i % 3} alt-${i % 2}">${fmt(c.name)}</div>`).join('');
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cats.length; c++) {
